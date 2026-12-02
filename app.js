@@ -340,6 +340,12 @@ function renderFlt(){
   $('modes').replaceChildren(...[['card','modeCard'],['type','modeType'],['gap','modeGap']].map(([m,k])=>{
     const b=h('button','',t(k));b.setAttribute('aria-pressed',db.mode===m);b.onclick=()=>{db.mode=m;answer='';checked='';save();renderFlt()};return b}));
   $('modeHint').textContent=t({card:'hintCard',type:'hintType',gap:'hintGap'}[db.mode]);
+  // направление: иностранный → родной, родной → иностранный, обе стороны
+  const dir=db.both?'both':db.rev?'rev':'fwd',pair=(a,b)=>[flag(a),h('span','','→'),flag(b)];
+  $('dirs').replaceChildren(...[['fwd',pair(db.cur,db.nat),langName(db.cur)+' → '+langName(db.nat)],['rev',pair(db.nat,db.cur),langName(db.nat)+' → '+langName(db.cur)],['both',[t('dirBoth')],t('dirBoth')]].map(([k,kids,label])=>{
+    const b=h('button','',...kids);b.ariaLabel=label;b.setAttribute('aria-pressed',dir===k);
+    b.onclick=()=>{if(dir===k)return;db.both=k==='both';db.rev=k==='rev';resetRun();save();renderFlt()};return b}));
+  $('dirHint').textContent=db.both?t('bothHint'):db.mode==='type'?t('dirType'):db.mode==='gap'?t('dirGap'):dir==='rev'?langName(db.nat)+' → '+langName(db.cur):langName(db.cur)+' → '+langName(db.nat);
   const line=(name,M,on,fn)=>{
     const d=dueItems(M).length,b=h('button','in',h('span','',name,h('small','',t('words')+': '+M.length+(d?' · '+t('toRepeat')+': '+d:''))));
     if(on){b.append('✓');b.setAttribute('aria-current','true')}b.onclick=fn;return h('div','row',b)};
@@ -474,7 +480,7 @@ function texts(){
   $('sUi').replaceChildren(...LANGS.map(l=>new Option(langName(l,l),l)));$('sUi').value=db.ui;
   $('sNat').replaceChildren(...LANGS.map(l=>new Option(langName(l),l)));$('sNat').value=db.nat;
 }
-function openSet(){texts();$('sRev').checked=db.rev;$('sBoth').checked=db.both;$('revL').hidden=db.both;$('sKey').value=getKey();$('sProxy').value=db.proxy;$('tst').textContent='';openS('set')}
+function openSet(){texts();$('sKey').value=getKey();$('sProxy').value=db.proxy;$('tst').textContent='';openS('set')}
 function saveSet(){
   let p=$('sProxy').value.trim();if(p&&!/^https?:\/\//i.test(p))p='https://'+p;
   if(/^http:/i.test(p)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(p))p=p.replace(/^http:/i,'https:');  // ключ только по https
@@ -484,8 +490,6 @@ function saveSet(){
 $('sKey').onchange=$('sProxy').onchange=saveSet;
 $('sUi').onchange=e=>{db.ui=e.target.value;save();texts()};
 $('sNat').onchange=e=>{db.nat=e.target.value;if(db.cur===db.nat){db.cur=LANGS.find(l=>l!==db.nat);resetRun()}save()};
-$('sBoth').onchange=e=>{db.both=e.target.checked;$('revL').hidden=db.both;resetRun();save()};
-$('sRev').onchange=e=>{db.rev=e.target.checked;save()};
 $('test').onclick=async()=>{saveSet();$('tst').textContent=t('translating');try{const v=await translate('hello','en',db.nat==='en'?'de':db.nat);$('tst').textContent=t('ok')+': hello → '+v}catch(e){$('tst').textContent=t(e.message in T.en?e.message:'net')}};
 $('exp').onclick=async()=>{
   const name='slovo-'+new Date().toISOString().slice(0,10)+'.json',f=new File([JSON.stringify({app:'slovo',words:db.words,stats:db.stats},null,1)],name,{type:'application/json'});

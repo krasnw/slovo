@@ -121,3 +121,6 @@ body.typing #bar{display:none}body.typing #main{gap:10px;padding-bottom:10px}bod
 .selbar .pill{height:52px;background:var(--blue);color:#fff}.selbar .pill:disabled{opacity:.4}
 .tick{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--ghost);display:grid;place-items:center}.tick.on{background:var(--blue);border-color:var(--blue);color:#fff}.tick .ic{width:18px;height:18px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{background:var(--fill);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:2px;min-width:0}.tile b{font-size:32px;letter-spacing:-.02em;line-height:1.1}.tile span{color:var(--mute);font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--fill);border-radius:22px;padding:4px}
+.seg button{min-height:48px;min-width:0;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 6px;font-size:15px;font-weight:600;line-height:1.1}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg .flag{width:26px;height:26px}
