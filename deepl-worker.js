@@ -1,6 +1,6 @@
 // Посредник для Cloudflare Workers. Ключ не хранит: он приходит с каждым запросом и уходит только в DeepL.
-// Впишите адрес своего сайта без пути, например 'https://ivan.github.io'. '*' — пускать всех.
-const ALLOWED_ORIGIN = '*';
+// Адрес сайта (без пути), которому разрешено обращаться к посреднику. '*' — пускать всех.
+const ALLOWED_ORIGIN = 'https://krasnw.github.io';
 
 export default {
   async fetch(req) {
