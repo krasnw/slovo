@@ -33,7 +33,7 @@ main .pill{min-width:0}.bar:not(.grade) .pill{flex:1;padding:0 8px}
 .face .t{font-weight:700;letter-spacing:-.02em;line-height:1.12;font-size:40px;overflow-wrap:anywhere;overflow-y:auto;scrollbar-width:none;padding-bottom:.15em}
 .face .t::-webkit-scrollbar{display:none}
 .face .t.m{font-size:30px}.face .t.l{font-size:22px;letter-spacing:0}
-.foot{display:flex;justify-content:flex-end;align-items:center;font-size:32px;font-weight:700;letter-spacing:-.02em;color:var(--ghost);padding-top:16px}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:32px;font-weight:700;letter-spacing:-.02em;color:var(--ghost);padding-top:16px}
 textarea{width:100%;border:0;background:var(--fill);border-radius:18px;padding:15px 18px;font:inherit;color:inherit;resize:none;min-height:96px;display:block}
 textarea::placeholder{color:var(--mute)}
 .face .t{flex:0 1 auto;min-height:1.2em}
@@ -101,3 +101,23 @@ input::placeholder{color:var(--mute)}
 #toast button{font-weight:700;padding:6px}
 @media (max-height:520px){.face,.msg{padding:22px 26px}.foot{font-size:24px}#main{gap:12px}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+
+/* тренировки, группы, статистика */
+.tw{min-height:0;overflow-y:auto;scrollbar-width:none}.tw::-webkit-scrollbar{display:none}
+.face .tw .t{overflow:visible}
+.flow{min-height:0;display:flex;flex-direction:column}
+.fsub{margin-top:14px;font-size:20px;color:var(--mute)}.face.b .fsub{color:inherit;opacity:.72}
+.ibs{display:flex;gap:10px}.foot{min-height:60px}
+.ibtn{width:48px;height:48px;flex:none;border-radius:50%;background:var(--raise);color:var(--ink);display:grid;place-items:center}
+.face.b .ibtn{background:var(--back-ghost);color:var(--back-ink)}
+.res{margin-top:18px;display:inline-block;border-radius:18px;padding:10px 16px;font-size:18px;font-weight:700;overflow-wrap:anywhere;background:var(--red-fill);color:var(--red)}
+.res.ok{background:var(--green-fill);color:var(--green)}.res small{display:block;font-weight:500;font-size:16px}
+.macts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.macts .pill{flex:1 1 180px;padding:0 14px;white-space:normal;line-height:1.1}.macts .ibtn{width:60px;height:60px}
+.ask{display:flex;gap:10px}.ask input{flex:1;min-width:0;min-height:56px;border-radius:28px;padding:0 22px}.ask .round{width:56px;height:56px;background:var(--blue);color:#fff}.ask .pill{height:56px;padding:0 22px}
+body.typing #bar{display:none}body.typing #main{gap:10px;padding-bottom:10px}body.typing .face{padding:22px 26px}
+.gear.l{right:auto;left:14px}
+.selrow{display:flex;justify-content:space-between;margin:-4px 4px 10px}.selrow button,.lnk{color:var(--blue);font-weight:600;padding:10px 6px}
+.selbar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 20px calc(var(--sb) + 12px);border-top:1px solid var(--line);font-weight:600}
+.selbar .pill{height:52px;background:var(--blue);color:#fff}.selbar .pill:disabled{opacity:.4}
+.tick{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--ghost);display:grid;place-items:center}.tick.on{background:var(--blue);border-color:var(--blue);color:#fff}.tick .ic{width:18px;height:18px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{background:var(--fill);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:2px;min-width:0}.tile b{font-size:32px;letter-spacing:-.02em;line-height:1.1}.tile span{color:var(--mute);font-size:15px}

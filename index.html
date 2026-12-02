@@ -13,23 +13,26 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <main id="main">
   <div class="stage" id="stage"></div>
+  <form class="ask" id="ask" autocomplete="off" hidden><input id="ans" maxlength="300" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="round" id="ansOk"></button></form>
   <div class="bar" id="bar"></div>
 </main>
 <div class="scrim" id="scrim"></div>
 
 <section class="sheet" id="lib" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
   <div class="body">
-    <div class="hero"><button class="gear" id="toSet"></button><div class="dot" id="libIc"></div>
+    <div class="hero"><button class="gear l" id="toStat"></button><button class="gear" id="toSet"></button><div class="dot" id="libIc"></div>
       <h2 data-t="library"></h2><div class="sub" id="libSub"></div>
       <button class="sel" id="libSel"></button><div class="hint" data-t="learnHint"></div></div>
     <input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div class="selrow" id="selRow"><button id="selBtn"></button><button id="selAll" data-t="selAll"></button></div>
     <div id="list"></div>
-  </div></section>
+  </div>
+  <div class="selbar" id="selBar" hidden><span id="selN"></span><button class="pill" id="selGo" data-t="toGroup"></button></div></section>
 
 <section class="sheet" id="edit" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
   <form class="body" id="form" autocomplete="off">
@@ -39,20 +42,37 @@
     <p class="status" id="st" role="status"></p>
     <div class="extra"><textarea id="note" maxlength="1000" rows="3"></textarea>
     <div><input id="grp" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="chips" id="chips"></div></div></div>
-    <div class="acts"><button class="pill" type="submit" data-t="save"></button><button class="txt" type="button" id="del" data-t="del"></button></div>
+    <div class="acts"><button class="pill" type="submit" data-t="save"></button><button class="lnk" type="button" id="clr" data-t="clear"></button><button class="lnk" type="button" id="toBulk" data-t="bulk"></button><button class="txt" type="button" id="del" data-t="del"></button></div>
   </form></section>
 
 <section class="sheet" id="dict" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
   <div class="body"><h2 class="ttl" data-t="dicts" style="margin:0 4px 16px"></h2><div id="dl"></div></div></section>
 
 <section class="sheet" id="flt" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="filter" style="margin:0 4px 16px"></h2><div id="fl"></div></div></section>
+  <div class="body"><h2 class="ttl" data-t="study" style="margin:0 4px 16px"></h2><div class="chips" id="modes"></div><p class="hint" id="modeHint" style="margin-bottom:20px"></p><div id="fl"></div><div class="acts"><button class="lnk" id="toGrps" data-t="mng"></button></div></div></section>
+
+<section class="sheet" id="stat" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="stats" style="margin:0 4px 16px"></h2><p class="hint" id="statLang" style="margin:-10px 4px 16px"></p><div class="tiles" id="tiles"></div><p class="hint" data-t="statHint"></p></div></section>
+
+<section class="sheet" id="bulk" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="bulk" style="margin:0 4px 16px"></h2><form id="bForm"><p class="hint" data-t="bulkHint" style="margin:0 4px 12px"></p><div class="extra"><textarea id="bText" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><input id="bGrp" maxlength="60" autocorrect="off" spellcheck="false"></div><p class="status" id="bSt" role="status"></p><div class="acts"><button class="pill" type="submit" data-t="add"></button></div></form></div></section>
+
+<section class="sheet" id="grps" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="mng" style="margin:0 4px 16px"></h2><div id="gl"></div></div></section>
+
+<section class="sheet" id="grp1" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="group" style="margin:0 4px 16px"></h2><form id="gForm"><input id="gName" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"><p class="hint" data-t="grpHint"></p><div class="acts"><button class="pill" type="submit" data-t="save"></button><button class="txt" type="button" id="gDel" data-t="delGrp"></button></div></form></div></section>
+
+<section class="sheet" id="move" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="toGroup" style="margin:0 4px 16px"></h2><form id="mvForm" class="ask"><input id="mvNew" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="pill" data-t="save"></button></form><div id="mvList" style="margin-top:16px"></div></div></section>
 
 <section class="sheet" id="set" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
   <div class="body"><h2 class="ttl" data-t="settings" style="margin:0 4px"></h2>
     <label class="fld"><span data-t="uiLang"></span><select id="sUi"></select></label>
     <label class="fld"><span data-t="native"></span><select id="sNat"></select></label>
-    <label class="chk"><span data-t="reverse"></span><input type="checkbox" id="sRev"></label>
+    <label class="chk"><span data-t="both"></span><input type="checkbox" id="sBoth"></label>
+    <p class="hint" data-t="bothHint"></p>
+    <label class="chk" id="revL"><span data-t="reverse"></span><input type="checkbox" id="sRev"></label>
     <label class="fld"><span data-t="key"></span><input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="hint" data-t="keyHint"></p>
     <label class="fld"><span data-t="proxy"></span><input id="sProxy" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev"></label>
@@ -64,7 +84,7 @@
 <div id="toast" role="status" hidden></div>
 
 <!-- при каждом обновлении меняйте номер ?v= здесь и VERSION в sw.js -->
-<script src="i18n.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="i18n.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

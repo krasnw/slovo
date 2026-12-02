@@ -19,6 +19,10 @@ Darmowe fiszki do nauki słówek z powtórkami w odstępach. Jedna strona HTML: 
 - Zapamiętane słowo wraca po 1, 3, 7, 16, 35, 80 i 180 dniach. Zapomniane wraca tego samego dnia.
 - Osobny słownik dla każdego języka.
 - Grupy, filtr według grupy oraz opis lub przykład do każdego słowa.
+- Trzy sposoby nauki: fiszki, wpisywanie słowa i luka w przykładzie.
+- Wymowa głosem urządzenia i, jeśli chcesz, powtórki w obie strony.
+- Trudne słowa, statystyki i cofanie ostatniej odpowiedzi.
+- Dodawanie wielu słów naraz jako listy. Niezapisane słowa zostają w szkicu.
 - Automatyczne tłumaczenie w obie strony przez DeepL (opcjonalnie).
 - Interfejs po rosyjsku, polsku, angielsku, niemiecku, hiszpańsku i japońsku. Jasny i ciemny motyw.
 - Działa bez internetu. Kopię zapasową zapiszesz i wczytasz w ustawieniach.

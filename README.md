@@ -19,6 +19,10 @@ Free vocabulary flashcards with spaced repetition. One HTML page: no account, no
 - A word you remember comes back after 1, 3, 7, 16, 35, 80 and 180 days. A forgotten one comes back the same day.
 - A separate dictionary for each language.
 - Groups, a group filter, and a description or example for each word.
+- Three ways to study: cards, typing the word, and filling the gap in an example.
+- Pronunciation with your device's voice, and optional practice in both directions.
+- Hard words, statistics, and undo for the last answer.
+- Add many words at once as a list. Unsaved words are kept as a draft.
 - Automatic translation in both directions with DeepL (optional).
 - Interface in Russian, Polish, English, German, Spanish and Japanese. Light and dark themes.
 - Works offline. Save and load a backup in settings.
