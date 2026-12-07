@@ -4,6 +4,14 @@ function langName(c,ui=db.ui){let n=c;try{n=new Intl.DisplayNames([ui],{type:'la
 
 /* ---------- хранилище: ключи с префиксом, чтобы не пересечься с другими страницами на том же github.io ---------- */
 const DBK='slovo.db',KEYK='slovo.deepl';
+// ИИ: у всех этих сервисов есть адрес в формате OpenAI, поэтому запрос один на всех
+const AI={gemini:{n:'Google Gemini',u:'https://generativelanguage.googleapis.com/v1beta/openai',m:'gemini-flash-latest',k:'https://aistudio.google.com/apikey'},
+  groq:{n:'Groq',u:'https://api.groq.com/openai/v1',m:'llama-3.3-70b-versatile',k:'https://console.groq.com/keys'},
+  openrouter:{n:'OpenRouter',u:'https://openrouter.ai/api/v1',m:'',k:'https://openrouter.ai/settings/keys'},
+  mistral:{n:'Mistral',u:'https://api.mistral.ai/v1',m:'mistral-small-latest',k:'https://console.mistral.ai/api-keys'},
+  openai:{n:'OpenAI',u:'https://api.openai.com/v1',m:'',k:'https://platform.openai.com/api-keys'},
+  custom:{n:'',u:'',m:''}};
+const AIK='slovo.ai.';
 function cleanWord(x){
   if(!x||typeof x.w!=='string'||typeof x.tr!=='string'||!LANGS.includes(x.lang))return null;
   const w=x.w.trim().slice(0,300),tr=x.tr.trim().slice(0,300);if(!w||!tr)return null;
@@ -11,6 +19,11 @@ function cleanWord(x){
   const s=(v,m)=>typeof v==='string'?v.trim().slice(0,m):'';
   return{note:s(x.note,1000),grp:s(x.grp,60),id:typeof x.id==='string'&&x.id?x.id:uid(),lang:x.lang,w,tr,at:n(x.at,Date.now()),due:n(x.due,0),step:Math.min(7,Math.floor(n(x.step,0))),
     rdue:n(x.rdue,0),rstep:Math.min(7,Math.floor(n(x.rstep,0))),hard:Math.min(8,Math.floor(n(x.hard,0)))};   // r* — расписание обратной стороны
+}
+function cleanAi(a){
+  a=a&&typeof a==='object'?a:{};const str=(v,m)=>typeof v==='string'?v.trim().slice(0,m):'';const models={};
+  if(a.models&&typeof a.models==='object')for(const[k,v]of Object.entries(a.models))if(k in AI&&typeof v==='string')models[k]=v.trim().slice(0,200);
+  return{prov:a.prov in AI?a.prov:'gemini',models,url:str(a.url,300),prompt:typeof a.prompt==='string'?a.prompt.slice(0,4000):'',n:[10,20,30].includes(a.n)?a.n:20};
 }
 function cleanStats(s){
   const o={};if(s&&typeof s==='object')for(const[d,v]of Object.entries(s)){
@@ -21,7 +34,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function load(){
   let d={};try{d=JSON.parse(localStorage.getItem(DBK))||{}}catch(e){}
   const one=(v,def)=>LANGS.includes(v)?v:def,sys=(navigator.language||'ru').slice(0,2);
-  const o={ui:one(d.ui,one(sys,'ru')),nat:one(d.nat,'ru'),cur:one(d.cur,'pl'),rev:!!d.rev,both:!!d.both,mode:['card','type','gap'].includes(d.mode)?d.mode:'card',stats:cleanStats(d.stats),flt:d.flt&&typeof d.flt==='object'&&!Array.isArray(d.flt)?d.flt:{},proxy:typeof d.proxy==='string'?d.proxy:'',auto:d.auto!==false,delay:Number.isFinite(d.delay)?Math.min(3000,Math.max(200,Math.round(d.delay/100)*100)):700,words:(Array.isArray(d.words)?d.words:[]).map(cleanWord).filter(Boolean)};
+  const o={ui:one(d.ui,one(sys,'ru')),nat:one(d.nat,'ru'),cur:one(d.cur,'pl'),rev:!!d.rev,both:!!d.both,mode:['card','type','gap'].includes(d.mode)?d.mode:'card',stats:cleanStats(d.stats),flt:d.flt&&typeof d.flt==='object'&&!Array.isArray(d.flt)?d.flt:{},proxy:typeof d.proxy==='string'?d.proxy:'',auto:d.auto!==false,ai:cleanAi(d.ai),delay:Number.isFinite(d.delay)?Math.min(3000,Math.max(200,Math.round(d.delay/100)*100)):700,words:(Array.isArray(d.words)?d.words:[]).map(cleanWord).filter(Boolean)};
   if(o.cur===o.nat)o.cur=LANGS.find(l=>l!==o.nat);return o;
 }
 let db=load();
@@ -45,7 +58,7 @@ const stack=[];
 function syncInert(){const top=stack[stack.length-1];$('main').inert=!!top;document.querySelectorAll('.sheet').forEach(s=>s.inert=s.id!==top);document.body.classList.toggle('sheeted',!!top)}
 let opener=[],openedAt=0;
 function openS(id){if(stack.includes(id))return;openedAt=Date.now();opener.push(document.activeElement);stack.push(id);const s=$(id);s.style.zIndex=10+stack.length;s.style.transform='';s.classList.add('on');syncInert()}
-function closeS(){const id=stack.pop();if(!id)return;if(document.activeElement)document.activeElement.blur();const s=$(id);s.style.transform='';s.classList.remove('on');syncInert();const o=opener.pop();if(o&&o.isConnected&&!o.matches('input'))o.focus({preventScroll:true});if(id==='edit')cancelTr();if(id==='set')saveSet();if(id==='lib')sel=null;if(!stack.length)render();if(stack.includes('lib'))renderLib();if(stack.includes('flt'))renderFlt();if(stack.includes('grps'))renderGrps()}
+function closeS(){const id=stack.pop();if(!id)return;if(document.activeElement)document.activeElement.blur();const s=$(id);s.style.transform='';s.classList.remove('on');syncInert();const o=opener.pop();if(o&&o.isConnected&&!o.matches('input'))o.focus({preventScroll:true});if(id==='edit')cancelTr();if(id==='set'){saveSet();saveAi()}if(id==='gen'&&gen.ctl){gen.ctl.abort();gen.ctl=null}if(id==='lib')sel=null;if(!stack.length)render();if(stack.includes('lib'))renderLib();if(stack.includes('flt'))renderFlt();if(stack.includes('grps'))renderGrps()}
 $('scrim').onclick=()=>{if(Date.now()-openedAt>500)closeS()};
 document.querySelectorAll('.grab').forEach(g=>{
   const s=g.parentElement;let y0=null,d=0,sup=false;
@@ -405,6 +418,98 @@ $('bForm').onsubmit=e=>{
   if(bad.length)$('bSt').textContent=msg;else{closeS();toast(msg)}
 };
 
+/* ---------- ИИ: генерация карточек ---------- */
+const DEFP='Create {count} vocabulary flashcards for a {native} speaker learning {lang}. Topic: {topic}.\nChoose common, useful words and short phrases. Give each word in its basic dictionary form.\nFor every card add one short, natural example sentence in {lang}.';
+const aiKey=(p=db.ai.prov)=>{try{return localStorage.getItem(AIK+p)||''}catch(e){return''}};
+const aiUrl=()=>(db.ai.prov==='custom'?db.ai.url:AI[db.ai.prov].u).replace(/\/+$/,'');
+const aiModel=()=>db.ai.models[db.ai.prov]??AI[db.ai.prov].m;
+const enName=c=>{try{return new Intl.DisplayNames(['en'],{type:'language'}).of(c)}catch(e){return c}};
+async function aiFetch(path,body,signal){
+  const key=aiKey(),url=aiUrl();if(!url||(!key&&db.ai.prov!=='custom'))throw Error('aiNoKey');
+  const hd={'Content-Type':'application/json'};if(key)hd.Authorization='Bearer '+key;if(db.ai.prov==='openrouter')hd['X-Title']='Slovo';
+  let r;try{r=await fetch(url+path,body?{method:'POST',headers:hd,body:JSON.stringify(body),signal}:{headers:hd,signal})}catch(e){if(e.name==='AbortError')throw e;throw Error('aiFail')}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const m=j&&(j.error&&(j.error.message||j.error)||j.message),err=Error(r.status===401||r.status===403||r.status===400&&/api.?key/i.test(m)?'aiBadKey':r.status===429?'aiLimit':'aiFail');if(typeof m==='string')err.detail=m.slice(0,200);throw err}
+  if(!j)throw Error('aiParse');return j;
+}
+const aiErr=e=>t(e.message in T.en?e.message:'aiFail')+(e.detail&&e.message!=='aiBadKey'?': '+e.detail:'');
+function parseCards(txt){
+  txt=String(txt||'').replace(/```(?:json)?/gi,'');const i=txt.search(/[\[{]/),j=Math.max(txt.lastIndexOf('}'),txt.lastIndexOf(']'));if(i<0||j<i)return null;
+  let v;try{v=JSON.parse(txt.slice(i,j+1))}catch(e){return null}
+  if(!Array.isArray(v))v=v&&(v.cards||v.words||Object.values(v).find(Array.isArray));if(!Array.isArray(v))return null;
+  const str=(x,m)=>typeof x==='string'?x.trim().slice(0,m):'';
+  return v.map(c=>c&&{w:str(c.w??c.word,300),tr:str(c.tr??c.translation,300),note:str(c.note??c.example,1000)}).filter(c=>c&&c.w&&c.tr);
+}
+let gen={ctl:null,cards:[],pick:new Set()};
+function openGen(){
+  gen.ctl&&gen.ctl.abort();gen={ctl:null,cards:[],pick:new Set()};
+  $('gnFor').textContent=langName(db.cur)+' · '+(db.ai.prov==='custom'?t('aiCustom'):AI[db.ai.prov].n)+(aiModel()?' · '+aiModel():'');
+  $('gnTopic').placeholder=$('gnTopic').ariaLabel=t('topic');$('gnGrp').placeholder=$('gnGrp').ariaLabel=t('group');
+  $('gnN').replaceChildren(...[10,20,30].map(n=>{const b=h('button','',String(n));b.type='button';b.setAttribute('aria-pressed',db.ai.n===n);b.onclick=()=>{db.ai.n=n;save();$('gnN').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};return b}));
+  $('gnRes').hidden=true;$('gnSt').textContent=aiKey()||db.ai.prov==='custom'?'':t('aiNoKey');$('gnGo').disabled=false;openS('gen');
+}
+function renderGen(){
+  const have=new Set(deck().map(x=>x.w.toLocaleLowerCase()));
+  $('gnList').replaceChildren(...gen.cards.map((c,i)=>{
+    const on=gen.pick.has(i),b=h('button','in',h('span','',c.w,h('small','',c.tr+(c.note?'\n'+c.note:''))),h('i','tick'+(on?' on':''),...(on?[ic('ok')]:[])));b.type='button';
+    b.onclick=()=>{on?gen.pick.delete(i):gen.pick.add(i);renderGen()};return h('div','row',b);
+  }));
+  $('gnAdd').textContent=t('addSel')+' · '+gen.pick.size;$('gnAdd').disabled=!gen.pick.size;
+}
+$('gnForm').onsubmit=async e=>{
+  e.preventDefault();const topic=$('gnTopic').value.trim();if(!topic){$('gnTopic').focus();return}
+  if(document.activeElement)document.activeElement.blur();
+  gen.ctl&&gen.ctl.abort();const c=gen.ctl=new AbortController(),tm=setTimeout(()=>c.abort(),90000),l=db.cur;
+  $('gnSt').textContent=t('genning');$('gnGo').disabled=true;$('gnRes').hidden=true;
+  const have=deck().map(x=>x.w),L=enName(l),N=enName(db.nat),fill=s=>s.replace(/\{(topic|count|lang|native)\}/g,(_,k)=>({topic,count:db.ai.n,lang:L,native:N})[k]);
+  const prompt=fill(db.ai.prompt.trim()||DEFP)+'\n\n'+fill('Reply with JSON only, no other text: {"cards":[{"w":"word or phrase in {lang}","tr":"translation in {native}","note":"example sentence in {lang}"}]}')
+    +(have.length?'\nThe learner already knows these words, do not repeat them: '+have.slice(-300).join(', '):'');
+  try{
+    const j=await aiFetch('/chat/completions',{model:aiModel(),messages:[{role:'user',content:prompt}]},c.signal);if(c!==gen.ctl)return;
+    const msg=j.choices&&j.choices[0]&&j.choices[0].message,cards=parseCards(msg&&msg.content);if(!cards)throw Error('aiParse');
+    const low=new Set(have.map(w=>w.toLocaleLowerCase())),seen=new Set();
+    gen.cards=cards.filter(x=>{const k=x.w.toLocaleLowerCase();if(low.has(k)||seen.has(k))return false;seen.add(k);return true});
+    gen.pick=new Set(gen.cards.map((_,i)=>i));$('gnSt').textContent=gen.cards.length?'':t('genNone');
+    if(gen.cards.length){$('gnGrp').value=topic.slice(0,60);$('gnRes').hidden=false;renderGen()}
+  }catch(e){if(c===gen.ctl)$('gnSt').textContent=e.name==='AbortError'?t('aiFail'):aiErr(e)}
+  finally{clearTimeout(tm);if(c===gen.ctl){gen.ctl=null;$('gnGo').disabled=false}}
+};
+$('gnAdd').onclick=()=>{
+  const l=db.cur,low=s=>s.toLocaleLowerCase(),have=new Set(deck().map(x=>low(x.w)));let g=$('gnGrp').value.trim();g=groups(l).find(x=>low(x)===low(g))||g;
+  const n=Date.now(),add=[...gen.pick].sort((a,b)=>a-b).map(i=>gen.cards[i]).filter(c=>!have.has(low(c.w)))
+    .map((c,k)=>({id:uid()+k,lang:l,w:c.w,tr:c.tr,note:c.note,grp:g,at:n-k,due:n+k,step:0,rdue:n+k,rstep:0,hard:0}));
+  const old=db.words;db.words=old.concat(add);if(!save()){db.words=old;return}
+  closeS();toast(t('added')+': '+add.length);
+};
+$('toGen').onclick=()=>{closeS();openGen()};
+
+/* ---------- ИИ: настройки ---------- */
+function showAi(){
+  const p=db.ai.prov,i=AI[p];
+  $('sAiProv').replaceChildren(...Object.keys(AI).map(k=>new Option(k==='custom'?t('aiCustom'):AI[k].n+(k==='gemini'?' ★':''),k)));$('sAiProv').value=p;
+  $('aiUrlF').hidden=p!=='custom';$('sAiUrl').value=db.ai.url;$('sAiKey').value=aiKey();
+  $('aiGet').hidden=!i.k;if(i.k)$('aiGet').href=i.k;
+  $('sAiModel').value=aiModel();$('sAiModel').placeholder=i.m||'';$('sAiList').hidden=true;
+  $('sAiPrompt').value=db.ai.prompt||DEFP;
+}
+function saveAi(){
+  const p=db.ai.prov;db.ai.url=$('sAiUrl').value.trim();const m=$('sAiModel').value.trim();
+  if(m&&m!==AI[p].m)db.ai.models[p]=m;else delete db.ai.models[p];
+  const pr=$('sAiPrompt').value.trim();db.ai.prompt=pr&&pr!==DEFP?pr:'';save();
+  try{const k=$('sAiKey').value.trim();k?localStorage.setItem(AIK+p,k):localStorage.removeItem(AIK+p)}catch(e){toast(t('full'))}
+}
+$('sAiProv').onchange=e=>{saveAi();db.ai.prov=e.target.value;save();showAi();$('aiSt').textContent=''};
+$('sAiUrl').onchange=$('sAiKey').onchange=$('sAiModel').onchange=$('sAiPrompt').onchange=saveAi;
+$('aiReset').onclick=()=>{$('sAiPrompt').value=DEFP;saveAi()};
+$('sAiList').onchange=e=>{if(e.target.value){$('sAiModel').value=e.target.value;saveAi()}};
+$('aiTest').onclick=async()=>{
+  saveAi();$('aiSt').textContent='…';
+  try{const j=await aiFetch('/models');const ids=(Array.isArray(j.data)?j.data:Array.isArray(j.models)?j.models:[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
+    $('aiSt').textContent=t('aiOk')+': '+ids.length;
+    if(ids.length){$('sAiList').replaceChildren(new Option(t('aiPick'),''),...ids.map(x=>new Option(x,x)));$('sAiList').value=ids.includes(aiModel())?aiModel():'';$('sAiList').hidden=false}
+  }catch(e){$('aiSt').textContent=aiErr(e)}
+};
+
 /* ---------- черновики ---------- */
 const DK='slovo.drafts';let drafts={};try{const d=JSON.parse(localStorage.getItem(DK));if(d&&typeof d==='object'&&!Array.isArray(d))drafts=d}catch(e){}
 function setDraft(k,v){if(v)drafts[k]=v;else if(k in drafts)delete drafts[k];else return;try{localStorage.setItem(DK,JSON.stringify(drafts))}catch(e){}}
@@ -427,7 +532,7 @@ let editing=null,auto={w:false,tr:false},timer=null,ctl=null;
 function openEdit(x){
   editing=x;auto={w:false,tr:false};const l=x?x.lang:db.cur;
   const dr=drafts[dkey()];
-  fill(dr||baseOf(x));$('clr').hidden=!dr;$('toBulk').hidden=!!x;if(dr&&dr.auto)auto={w:!!dr.auto.w,tr:!!dr.auto.tr};
+  fill(dr||baseOf(x));$('clr').hidden=!dr;$('toBulk').hidden=!!x;$('toGen').hidden=!!x;if(dr&&dr.auto)auto={w:!!dr.auto.w,tr:!!dr.auto.tr};
   $('w').placeholder=t('word');$('tr').placeholder=t('trans');$('w').lang=l;$('tr').lang=db.nat;
   document.querySelectorAll('.paste').forEach(b=>b.ariaLabel=t('paste'));$('wl').textContent=langName(l);$('trl').textContent=langName(db.nat);$('st').textContent=dr?t('draft'):'';$('del').hidden=!x;
   $('note').placeholder=$('note').ariaLabel=t('note');$('grp').placeholder=$('grp').ariaLabel=t('group');chips();$('trBtn').hidden=db.auto;
@@ -492,12 +597,12 @@ $('del').onclick=()=>{const x=editing;closeS();remove(x)};
 function texts(){
   document.documentElement.lang=db.ui;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $('q').placeholder=$('q').ariaLabel=t('search');$('toSet').ariaLabel=t('settings');$('toStat').ariaLabel=t('stats');document.querySelectorAll('.grab').forEach(g=>g.ariaLabel=t('close'));
-  for(const[id,k]of[['lib','library'],['edit','word'],['dict','dicts'],['flt','study'],['stat','stats'],['bulk','bulk'],['grps','mng'],['grp1','group'],['move','toGroup'],['set','settings']])$(id).ariaLabel=t(k);
+  for(const[id,k]of[['lib','library'],['edit','word'],['dict','dicts'],['flt','study'],['stat','stats'],['bulk','bulk'],['gen','gen'],['grps','mng'],['grp1','group'],['move','toGroup'],['set','settings']])$(id).ariaLabel=t(k);
   $('sUi').replaceChildren(...LANGS.map(l=>new Option(langName(l,l),l)));$('sUi').value=db.ui;
   $('sNat').replaceChildren(...LANGS.map(l=>new Option(langName(l),l)));$('sNat').value=db.nat;
 }
 function showDelay(){$('delayV').textContent=new Intl.NumberFormat(db.ui,{style:'unit',unit:'second',unitDisplay:'short',maximumFractionDigits:1}).format(db.delay/1000);$('delayF').hidden=!db.auto}
-function openSet(){texts();$('sKey').value=getKey();$('sProxy').value=db.proxy;$('sAuto').checked=db.auto;$('sDelay').value=db.delay;showDelay();$('tst').textContent='';openS('set')}
+function openSet(){texts();$('sKey').value=getKey();$('sProxy').value=db.proxy;$('sAuto').checked=db.auto;$('sDelay').value=db.delay;showDelay();$('tst').textContent='';showAi();$('aiSt').textContent='';openS('set')}
 function saveSet(){
   let p=$('sProxy').value.trim();if(p&&!/^https?:\/\//i.test(p))p='https://'+p;
   if(/^http:/i.test(p)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(p))p=p.replace(/^http:/i,'https:');  // ключ только по https
@@ -507,7 +612,7 @@ function saveSet(){
 $('sKey').onchange=$('sProxy').onchange=saveSet;
 $('sAuto').onchange=e=>{db.auto=e.target.checked;save();showDelay()};
 $('sDelay').oninput=e=>{db.delay=+e.target.value;showDelay()};$('sDelay').onchange=()=>save();
-$('sUi').onchange=e=>{db.ui=e.target.value;save();texts();showDelay()};
+$('sUi').onchange=e=>{db.ui=e.target.value;save();texts();showDelay();showAi()};
 $('sNat').onchange=e=>{db.nat=e.target.value;if(db.cur===db.nat){db.cur=LANGS.find(l=>l!==db.nat);resetRun()}save()};
 $('test').onclick=async()=>{saveSet();$('tst').textContent=t('translating');try{const v=await translate('hello','en',db.nat==='en'?'de':db.nat);$('tst').textContent=t('ok')+': hello → '+v}catch(e){$('tst').textContent=t(e.message in T.en?e.message:'net')}};
 $('exp').onclick=async()=>{
