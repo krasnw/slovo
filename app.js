@@ -44,7 +44,7 @@ const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return''}};
 /* ---------- мелочи ---------- */
 const $=id=>document.getElementById(id);
 function h(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e}
-const P={say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',stat:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',ok:'<path d="m5 12.5 5 5L19 7"/>',flt:'<path d="M4 6h16M7 12h10M10 18h4"/>',lib:'<path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4M14.5 4.5l3.6-.9L21 19.5l-4 1"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',paste:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',del:'<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11 9l6 6M17 9l-6 6"/>'};
+const P={say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',stat:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',ok:'<path d="m5 12.5 5 5L19 7"/>',flt:'<path d="M4 6h16M7 12h10M10 18h4"/>',lib:'<path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4M14.5 4.5l3.6-.9L21 19.5l-4 1"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',paste:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',trn:'<path d="M4 5h9M8.5 3v2M11 5c0 4-3 7-7 8.5M6.5 9c1.2 2 3 3.4 5 4.2M13 21l4-9 4 9M14.4 18h5.2"/>',spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',box:'<path d="M3 5h18v4H3zM5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',chev:'<path d="m9 6 6 6-6 6"/>',del:'<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11 9l6 6M17 9l-6 6"/>'};
 function svg(s){const d=document.createElement('div');d.innerHTML=s;return d.firstChild}
 const ic=n=>svg(`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`);
 const hb=(...c)=>c.map((x,i)=>`<rect y="${i*30/c.length}" width="30" height="${30/c.length+.1}" fill="${x}"/>`).join('');
@@ -58,7 +58,7 @@ const stack=[];
 function syncInert(){const top=stack[stack.length-1];$('main').inert=!!top;document.querySelectorAll('.sheet').forEach(s=>s.inert=s.id!==top);document.body.classList.toggle('sheeted',!!top)}
 let opener=[],openedAt=0;
 function openS(id){if(stack.includes(id))return;openedAt=Date.now();opener.push(document.activeElement);stack.push(id);const s=$(id);s.style.zIndex=10+stack.length;s.style.transform='';s.classList.add('on');syncInert()}
-function closeS(){const id=stack.pop();if(!id)return;if(document.activeElement)document.activeElement.blur();const s=$(id);s.style.transform='';s.classList.remove('on');syncInert();const o=opener.pop();if(o&&o.isConnected&&!o.matches('input'))o.focus({preventScroll:true});if(id==='edit')cancelTr();if(id==='set'){saveSet();saveAi()}if(id==='gen'&&gen.ctl){gen.ctl.abort();gen.ctl=null}if(id==='lib')sel=null;if(!stack.length)render();if(stack.includes('lib'))renderLib();if(stack.includes('flt'))renderFlt();if(stack.includes('grps'))renderGrps()}
+function closeS(){const id=stack.pop();if(!id)return;if(document.activeElement)document.activeElement.blur();const s=$(id);s.style.transform='';s.classList.remove('on');syncInert();const o=opener.pop();if(o&&o.isConnected&&!o.matches('input'))o.focus({preventScroll:true});if(id==='edit')cancelTr();if(id==='setTr')saveSet();if(id==='setAi')saveAi();if(stack.includes('set'))renderSet();if(id==='gen'&&gen.ctl){gen.ctl.abort();gen.ctl=null}if(id==='lib')sel=null;if(!stack.length)render();if(stack.includes('lib'))renderLib();if(stack.includes('flt'))renderFlt();if(stack.includes('grps'))renderGrps()}
 $('scrim').onclick=()=>{if(Date.now()-openedAt>500)closeS()};
 document.querySelectorAll('.grab').forEach(g=>{
   const s=g.parentElement;let y0=null,d=0,sup=false;
@@ -484,12 +484,26 @@ $('gnAdd').onclick=()=>{
 $('toGen').onclick=()=>{closeS();openGen()};
 
 /* ---------- ИИ: настройки ---------- */
+// модель: если список моделей известен — один выпадающий список, иначе — поле для ввода
+const aiList={};
+function showModel(){
+  const ids=aiList[db.ai.prov],m=aiModel(),list=$('sAiList'),inp=$('sAiModel');
+  const sel=!!ids&&(!m||ids.includes(m))&&!inp.dataset.manual;list.hidden=!sel;inp.hidden=sel;
+  if(sel){list.replaceChildren(...(m?[]:[new Option('—','')]),...ids.map(x=>new Option(x,x)),new Option(t('aiOther'),'\u0000'));list.value=m}
+}
+async function loadModels(quiet){
+  const p=db.ai.prov;if(!quiet)$('aiSt').textContent='…';
+  try{const j=await aiFetch('/models');const ids=(Array.isArray(j.data)?j.data:Array.isArray(j.models)?j.models:[]).map(m=>String(m.id||m.name||'').replace(/^models\//,''))
+      .filter(x=>x&&!/embed|imagen|veo|tts|aqa|image|audio|live|whisper|dall-e|moderation|transcribe|realtime|robotics|computer-use/i.test(x)).sort();
+    if(ids.length)aiList[p]=ids;if(p===db.ai.prov){showModel();if(!quiet)$('aiSt').textContent=t('aiOk')+': '+ids.length}
+  }catch(e){if(!quiet&&p===db.ai.prov)$('aiSt').textContent=aiErr(e)}
+}
 function showAi(){
   const p=db.ai.prov,i=AI[p];
   $('sAiProv').replaceChildren(...Object.keys(AI).map(k=>new Option(k==='custom'?t('aiCustom'):AI[k].n+(k==='gemini'?' ★':''),k)));$('sAiProv').value=p;
   $('aiUrlF').hidden=p!=='custom';$('sAiUrl').value=db.ai.url;$('sAiKey').value=aiKey();
   $('aiGet').hidden=!i.k;if(i.k)$('aiGet').href=i.k;
-  $('sAiModel').value=aiModel();$('sAiModel').placeholder=i.m||'';$('sAiList').hidden=true;
+  $('sAiModel').value=aiModel();$('sAiModel').placeholder=i.m||'';showModel();if(aiKey()&&!aiList[p])loadModels(true);
   $('sAiPrompt').value=db.ai.prompt||DEFP;
 }
 function saveAi(){
@@ -498,17 +512,12 @@ function saveAi(){
   const pr=$('sAiPrompt').value.trim();db.ai.prompt=pr&&pr!==DEFP?pr:'';save();
   try{const k=$('sAiKey').value.trim();k?localStorage.setItem(AIK+p,k):localStorage.removeItem(AIK+p)}catch(e){toast(t('full'))}
 }
-$('sAiProv').onchange=e=>{saveAi();db.ai.prov=e.target.value;save();showAi();$('aiSt').textContent=''};
-$('sAiUrl').onchange=$('sAiKey').onchange=$('sAiModel').onchange=$('sAiPrompt').onchange=saveAi;
+$('sAiProv').onchange=e=>{saveAi();db.ai.prov=e.target.value;delete $('sAiModel').dataset.manual;save();showAi();$('aiSt').textContent=''};
+$('sAiUrl').onchange=$('sAiModel').onchange=$('sAiPrompt').onchange=saveAi;
+$('sAiKey').onchange=()=>{saveAi();delete aiList[db.ai.prov];if(aiKey())loadModels(true)};
 $('aiReset').onclick=()=>{$('sAiPrompt').value=DEFP;saveAi()};
-$('sAiList').onchange=e=>{if(e.target.value){$('sAiModel').value=e.target.value;saveAi()}};
-$('aiTest').onclick=async()=>{
-  saveAi();$('aiSt').textContent='…';
-  try{const j=await aiFetch('/models');const ids=(Array.isArray(j.data)?j.data:Array.isArray(j.models)?j.models:[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
-    $('aiSt').textContent=t('aiOk')+': '+ids.length;
-    if(ids.length){$('sAiList').replaceChildren(new Option(t('aiPick'),''),...ids.map(x=>new Option(x,x)));$('sAiList').value=ids.includes(aiModel())?aiModel():'';$('sAiList').hidden=false}
-  }catch(e){$('aiSt').textContent=aiErr(e)}
-};
+$('sAiList').onchange=e=>{const v=e.target.value;if(v==='\u0000'){$('sAiModel').dataset.manual='1';showModel();$('sAiModel').focus();return}$('sAiModel').value=v;saveAi()};
+$('aiTest').onclick=()=>{saveAi();delete $('sAiModel').dataset.manual;loadModels(false)};
 
 /* ---------- черновики ---------- */
 const DK='slovo.drafts';let drafts={};try{const d=JSON.parse(localStorage.getItem(DK));if(d&&typeof d==='object'&&!Array.isArray(d))drafts=d}catch(e){}
@@ -597,12 +606,29 @@ $('del').onclick=()=>{const x=editing;closeS();remove(x)};
 function texts(){
   document.documentElement.lang=db.ui;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $('q').placeholder=$('q').ariaLabel=t('search');$('toSet').ariaLabel=t('settings');$('toStat').ariaLabel=t('stats');document.querySelectorAll('.grab').forEach(g=>g.ariaLabel=t('close'));
-  for(const[id,k]of[['lib','library'],['edit','word'],['dict','dicts'],['flt','study'],['stat','stats'],['bulk','bulk'],['gen','gen'],['grps','mng'],['grp1','group'],['move','toGroup'],['set','settings']])$(id).ariaLabel=t(k);
+  for(const[id,k]of[['lib','library'],['edit','word'],['dict','dicts'],['flt','study'],['stat','stats'],['bulk','bulk'],['gen','gen'],['grps','mng'],['grp1','group'],['move','toGroup'],['set','settings'],['setLang','secLang'],['setTr','secTr'],['setAi','ai'],['setBak','backup']])$(id).ariaLabel=t(k);
   $('sUi').replaceChildren(...LANGS.map(l=>new Option(langName(l,l),l)));$('sUi').value=db.ui;
   $('sNat').replaceChildren(...LANGS.map(l=>new Option(langName(l),l)));$('sNat').value=db.nat;
 }
 function showDelay(){$('delayV').textContent=new Intl.NumberFormat(db.ui,{style:'unit',unit:'second',unitDisplay:'short',maximumFractionDigits:1}).format(db.delay/1000);$('delayF').hidden=!db.auto}
-function openSet(){texts();$('sKey').value=getKey();$('sProxy').value=db.proxy;$('sAuto').checked=db.auto;$('sDelay').value=db.delay;showDelay();$('tst').textContent='';showAi();$('aiSt').textContent='';openS('set')}
+// настройки: список разделов, каждый открывается своей шторкой поверх
+const SECS=[['setLang','secLang','globe','c1'],['setTr','secTr','trn','c2'],['setAi','ai','spark','c3'],['setBak','backup','box','c4']];
+function secSub(id){
+  if(id==='setLang')return langName(db.ui,db.ui)+' · '+t('native')+': '+langName(db.nat);
+  if(id==='setTr')return getKey()&&db.proxy?(db.auto?t('autoOn')+' · '+$('delayV').textContent:t('byBtn')):t('notSet');
+  if(id==='setAi')return aiKey()||db.ai.prov==='custom'&&db.ai.url?(db.ai.prov==='custom'?t('aiCustom'):AI[db.ai.prov].n)+(aiModel()?' · '+aiModel():''):t('notSet');
+  return t('exp')+' · '+t('imp');
+}
+function renderSet(){
+  showDelay();
+  $('sList').replaceChildren(...SECS.map(([id,k,icon,c])=>{const b=h('button','srow',h('i','sic '+c,ic(icon)),h('span','',t(k),h('small','',secSub(id))),ic('chev'));b.type='button';b.onclick=()=>openSec(id);return b}));
+}
+function openSec(id){
+  if(id==='setTr'){$('sKey').value=getKey();$('sProxy').value=db.proxy;$('sAuto').checked=db.auto;$('sDelay').value=db.delay;showDelay();$('tst').textContent=''}
+  if(id==='setAi'){showAi();$('aiSt').textContent=''}
+  openS(id);
+}
+function openSet(){texts();renderSet();openS('set')}
 function saveSet(){
   let p=$('sProxy').value.trim();if(p&&!/^https?:\/\//i.test(p))p='https://'+p;
   if(/^http:/i.test(p)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(p))p=p.replace(/^http:/i,'https:');  // ключ только по https

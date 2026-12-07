@@ -130,6 +130,12 @@ body.typing #bar{display:none}body.typing #main{gap:10px;padding-bottom:10px}bod
 .fw{position:relative}.fw .big{padding-inline:56px}
 .paste{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--fill);color:var(--ink);place-items:center}
 .fw:focus-within .paste{display:grid}.paste .ic{width:22px;height:22px}
-.sub{margin:34px 4px 0;font-size:22px}
 #gnList .in small{white-space:pre-line}
 .hint a{color:var(--blue);font-weight:600;text-decoration:none}
+.slist{background:var(--fill);border-radius:22px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;min-height:64px;font-weight:600}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow>span{flex:1;min-width:0}.srow small{display:block;color:var(--mute);font-weight:400;font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sic{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;color:#fff}.sic .ic{width:22px;height:22px}
+.sic.c1{background:#0a84ff}.sic.c2{background:#30b158}.sic.c3{background:#a259ff}.sic.c4{background:#ff9f0a}
+.srow>.ic{color:var(--ghost);flex:none}

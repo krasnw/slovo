@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <main id="main">
@@ -78,9 +78,16 @@
   </div></section>
 
 <section class="sheet" id="set" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="settings" style="margin:0 4px"></h2>
+  <div class="body"><h2 class="ttl" data-t="settings" style="margin:0 4px 16px"></h2><div class="slist" id="sList"></div></div></section>
+
+<section class="sheet" id="setLang" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="secLang" style="margin:0 4px"></h2>
     <label class="fld"><span data-t="uiLang"></span><select id="sUi"></select></label>
     <label class="fld"><span data-t="native"></span><select id="sNat"></select></label>
+  </div></section>
+
+<section class="sheet" id="setTr" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="secTr" style="margin:0 4px"></h2>
     <label class="fld"><span data-t="key"></span><input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="hint" data-t="keyHint"></p>
     <label class="fld"><span data-t="proxy"></span><input id="sProxy" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev"></label>
@@ -90,23 +97,29 @@
     <div id="delayF"><label class="fld rng"><span><span data-t="delay"></span><b id="delayV"></b></span><input type="range" id="sDelay" min="200" max="3000" step="100"></label>
     <p class="hint" data-t="delayHint"></p></div>
     <div class="two" style="margin-top:14px"><button class="pill" id="test" data-t="check"></button></div><p class="status" id="tst" role="status"></p>
-    <h2 class="ttl sub" data-t="ai"></h2>
+  </div></section>
+
+<section class="sheet" id="setAi" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="ai" style="margin:0 4px"></h2>
     <label class="fld"><span data-t="aiProv"></span><select id="sAiProv"></select></label>
     <label class="fld" id="aiUrlF"><span data-t="aiUrl"></span><input id="sAiUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://localhost:11434/v1"></label>
     <label class="fld"><span data-t="aiKey"></span><input id="sAiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p class="hint"><span data-t="aiHint"></span> <a id="aiGet" data-t="aiGet" target="_blank" rel="noopener"></a></p>
-    <label class="fld"><span data-t="aiModel"></span><input id="sAiModel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-    <select id="sAiList" hidden style="margin-top:10px"></select>
+    <label class="fld"><span data-t="aiModel"></span><select id="sAiList" hidden></select><input id="sAiModel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <label class="fld"><span data-t="aiPrompt"></span><textarea id="sAiPrompt" rows="7" autocapitalize="off" spellcheck="false"></textarea></label>
     <p class="hint" data-t="aiPromptHint"></p>
     <div class="two" style="margin-top:14px"><button class="pill" id="aiTest" data-t="aiCheck"></button><button class="pill" id="aiReset" data-t="aiReset"></button></div><p class="status" id="aiSt" role="status"></p>
-    <div class="fld"><span data-t="backup"></span><div class="two"><button class="pill" id="exp" data-t="exp"></button><button class="pill" id="imp" data-t="imp"></button></div></div>
+  </div></section>
+
+<section class="sheet" id="setBak" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
+  <div class="body"><h2 class="ttl" data-t="backup" style="margin:0 4px"></h2>
+    <div style="margin-top:18px"><div class="two"><button class="pill" id="exp" data-t="exp"></button><button class="pill" id="imp" data-t="imp"></button></div></div>
     <p class="hint" data-t="backupHint"></p><input type="file" id="file" accept=".json,application/json" hidden>
   </div></section>
 <div id="toast" role="status" hidden></div>
 
 <!-- при каждом обновлении меняйте номер ?v= здесь и VERSION в sw.js -->
-<script src="i18n.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="i18n.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
