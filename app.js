@@ -21,7 +21,7 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function load(){
   let d={};try{d=JSON.parse(localStorage.getItem(DBK))||{}}catch(e){}
   const one=(v,def)=>LANGS.includes(v)?v:def,sys=(navigator.language||'ru').slice(0,2);
-  const o={ui:one(d.ui,one(sys,'ru')),nat:one(d.nat,'ru'),cur:one(d.cur,'pl'),rev:!!d.rev,both:!!d.both,mode:['card','type','gap'].includes(d.mode)?d.mode:'card',stats:cleanStats(d.stats),flt:d.flt&&typeof d.flt==='object'&&!Array.isArray(d.flt)?d.flt:{},proxy:typeof d.proxy==='string'?d.proxy:'',words:(Array.isArray(d.words)?d.words:[]).map(cleanWord).filter(Boolean)};
+  const o={ui:one(d.ui,one(sys,'ru')),nat:one(d.nat,'ru'),cur:one(d.cur,'pl'),rev:!!d.rev,both:!!d.both,mode:['card','type','gap'].includes(d.mode)?d.mode:'card',stats:cleanStats(d.stats),flt:d.flt&&typeof d.flt==='object'&&!Array.isArray(d.flt)?d.flt:{},proxy:typeof d.proxy==='string'?d.proxy:'',auto:d.auto!==false,delay:Number.isFinite(d.delay)?Math.min(3000,Math.max(200,Math.round(d.delay/100)*100)):700,words:(Array.isArray(d.words)?d.words:[]).map(cleanWord).filter(Boolean)};
   if(o.cur===o.nat)o.cur=LANGS.find(l=>l!==o.nat);return o;
 }
 let db=load();
@@ -31,7 +31,7 @@ const getKey=()=>{try{return localStorage.getItem(KEYK)||''}catch(e){return''}};
 /* ---------- мелочи ---------- */
 const $=id=>document.getElementById(id);
 function h(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e}
-const P={say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',stat:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',ok:'<path d="m5 12.5 5 5L19 7"/>',flt:'<path d="M4 6h16M7 12h10M10 18h4"/>',lib:'<path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4M14.5 4.5l3.6-.9L21 19.5l-4 1"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',del:'<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11 9l6 6M17 9l-6 6"/>'};
+const P={say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',stat:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',ok:'<path d="m5 12.5 5 5L19 7"/>',flt:'<path d="M4 6h16M7 12h10M10 18h4"/>',lib:'<path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4M14.5 4.5l3.6-.9L21 19.5l-4 1"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',paste:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',del:'<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11 9l6 6M17 9l-6 6"/>'};
 function svg(s){const d=document.createElement('div');d.innerHTML=s;return d.firstChild}
 const ic=n=>svg(`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`);
 const hb=(...c)=>c.map((x,i)=>`<rect y="${i*30/c.length}" width="30" height="${30/c.length+.1}" fill="${x}"/>`).join('');
@@ -429,8 +429,8 @@ function openEdit(x){
   const dr=drafts[dkey()];
   fill(dr||baseOf(x));$('clr').hidden=!dr;$('toBulk').hidden=!!x;if(dr&&dr.auto)auto={w:!!dr.auto.w,tr:!!dr.auto.tr};
   $('w').placeholder=t('word');$('tr').placeholder=t('trans');$('w').lang=l;$('tr').lang=db.nat;
-  $('wl').textContent=langName(l);$('trl').textContent=langName(db.nat);$('st').textContent=dr?t('draft'):'';$('del').hidden=!x;
-  $('note').placeholder=$('note').ariaLabel=t('note');$('grp').placeholder=$('grp').ariaLabel=t('group');chips();
+  document.querySelectorAll('.paste').forEach(b=>b.ariaLabel=t('paste'));$('wl').textContent=langName(l);$('trl').textContent=langName(db.nat);$('st').textContent=dr?t('draft'):'';$('del').hidden=!x;
+  $('note').placeholder=$('note').ariaLabel=t('note');$('grp').placeholder=$('grp').ariaLabel=t('group');chips();$('trBtn').hidden=db.auto;
   openS('edit');if(!x)$('w').focus({preventScroll:true});
   if(dr&&!$('tr').value.trim()&&$('w').value.trim())typed('w','tr');else if(dr&&!$('w').value.trim()&&$('tr').value.trim())typed('tr','w');
   // фокус прямо в обработчике касания, иначе iOS не покажет клавиатуру
@@ -448,13 +448,29 @@ function typed(src,dst){
   const d=$(dst),s=$(src).value.trim();
   if(d.value.trim()&&!auto[dst])return;                // своё, введённое руками, не трогаем
   if(!s){if(auto[dst]){d.value='';auto[dst]=false}return}
-  const l=editing?editing.lang:db.cur;
-  timer=setTimeout(async()=>{
-    const c=ctl=new AbortController(),fw=src==='w';if(getKey()&&db.proxy)$('st').textContent=t('translating');
-    try{const v=await translate(s,fw?l:db.nat,fw?db.nat:l,c.signal);if(c!==ctl)return;d.value=v;auto[dst]=true;$('st').textContent='';keepDraft()}
-    catch(e){if(c===ctl&&e.name!=='AbortError')$('st').textContent=t(e.message in T.en?e.message:'net')}
-  },700);
+  if(db.auto)timer=setTimeout(()=>runTr(src,dst,s),db.delay);
 }
+async function runTr(src,dst,s){
+  cancelTr();const c=ctl=new AbortController(),fw=src==='w',l=editing?editing.lang:db.cur,d=$(dst);
+  if(getKey()&&db.proxy)$('st').textContent=t('translating');
+  try{const v=await translate(s,fw?l:db.nat,fw?db.nat:l,c.signal);if(c!==ctl)return;d.value=v;auto[dst]=true;$('st').textContent='';keepDraft()}
+  catch(e){if(c===ctl&&e.name!=='AbortError')$('st').textContent=t(e.message in T.en?e.message:'net')}
+}
+// без автоперевода: переводим то поле, которое заполнено руками
+$('trBtn').onclick=()=>{
+  const w=$('w').value.trim(),tr=$('tr').value.trim();
+  if(w&&!auto.w)runTr('w','tr',w);else if(tr)runTr('tr','w',tr);else if(w)runTr('w','tr',w);else $('st').textContent=t('needBoth');
+};
+// вставка из буфера: кнопка видна, пока поле в фокусе
+document.querySelectorAll('.paste').forEach(b=>{
+  b.append(ic('paste'));if(!navigator.clipboard||!navigator.clipboard.readText)b.remove();
+  b.onpointerdown=e=>e.preventDefault();                 // не забираем фокус, клавиатура остаётся
+  b.onclick=async()=>{
+    const f=$(b.dataset.f);let v;try{v=(await navigator.clipboard.readText()).replace(/\s+/g,' ').trim().slice(0,300)}catch(e){$('st').textContent=t('noPaste');return}
+    if(!v)return;f.focus({preventScroll:true});f.setRangeText(v,f.selectionStart??f.value.length,f.selectionEnd??f.value.length,'end');
+    f.dispatchEvent(new Event('input',{bubbles:true}));
+  };
+});
 $('w').oninput=()=>typed('w','tr');$('tr').oninput=()=>typed('tr','w');
 $('grp').oninput=chips;
 $('form').addEventListener('input',keepDraft);
@@ -480,7 +496,8 @@ function texts(){
   $('sUi').replaceChildren(...LANGS.map(l=>new Option(langName(l,l),l)));$('sUi').value=db.ui;
   $('sNat').replaceChildren(...LANGS.map(l=>new Option(langName(l),l)));$('sNat').value=db.nat;
 }
-function openSet(){texts();$('sKey').value=getKey();$('sProxy').value=db.proxy;$('tst').textContent='';openS('set')}
+function showDelay(){$('delayV').textContent=new Intl.NumberFormat(db.ui,{style:'unit',unit:'second',unitDisplay:'short',maximumFractionDigits:1}).format(db.delay/1000);$('delayF').hidden=!db.auto}
+function openSet(){texts();$('sKey').value=getKey();$('sProxy').value=db.proxy;$('sAuto').checked=db.auto;$('sDelay').value=db.delay;showDelay();$('tst').textContent='';openS('set')}
 function saveSet(){
   let p=$('sProxy').value.trim();if(p&&!/^https?:\/\//i.test(p))p='https://'+p;
   if(/^http:/i.test(p)&&!/^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(p))p=p.replace(/^http:/i,'https:');  // ключ только по https
@@ -488,7 +505,9 @@ function saveSet(){
   try{const k=$('sKey').value.trim();k?localStorage.setItem(KEYK,k):localStorage.removeItem(KEYK)}catch(e){toast(t('full'))}
 }
 $('sKey').onchange=$('sProxy').onchange=saveSet;
-$('sUi').onchange=e=>{db.ui=e.target.value;save();texts()};
+$('sAuto').onchange=e=>{db.auto=e.target.checked;save();showDelay()};
+$('sDelay').oninput=e=>{db.delay=+e.target.value;showDelay()};$('sDelay').onchange=()=>save();
+$('sUi').onchange=e=>{db.ui=e.target.value;save();texts();showDelay()};
 $('sNat').onchange=e=>{db.nat=e.target.value;if(db.cur===db.nat){db.cur=LANGS.find(l=>l!==db.nat);resetRun()}save()};
 $('test').onclick=async()=>{saveSet();$('tst').textContent=t('translating');try{const v=await translate('hello','en',db.nat==='en'?'de':db.nat);$('tst').textContent=t('ok')+': hello → '+v}catch(e){$('tst').textContent=t(e.message in T.en?e.message:'net')}};
 $('exp').onclick=async()=>{

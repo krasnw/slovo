@@ -28,3 +28,19 @@ de:["Beide", "Beim Eintippen schreibst du immer das Wort, das du lernst.", "Im B
 es:["Ambos", "Al escribir, siempre escribes la palabra que aprendes.", "El ejemplo siempre oculta la palabra que aprendes."],
 ja:["両方向", "入力では常に学習中の単語を書きます。", "例文では常に学習中の単語が隠れます。"]};
 for(const l of LANGS)['dirBoth','dirType','dirGap'].forEach((k,i)=>T[l][k]=Z[l][i]);
+const W={
+ru:["Переводить автоматически", "Перевод появляется, пока вы печатаете. Если выключить, в окне слова появится кнопка «Перевести».", "Задержка перед переводом", "Чем короче задержка, тем быстрее перевод, но тем больше запросов уходит в DeepL.", "Перевести"],
+pl:["Tłumacz automatycznie", "Tłumaczenie pojawia się w trakcie pisania. Po wyłączeniu w oknie słowa pojawi się przycisk „Przetłumacz”.", "Opóźnienie przed tłumaczeniem", "Im krótsze opóźnienie, tym szybsze tłumaczenie, ale tym więcej zapytań trafia do DeepL.", "Przetłumacz"],
+en:["Translate automatically", "The translation appears as you type. When off, the word sheet shows a Translate button.", "Delay before translating", "A shorter delay translates sooner but sends more requests to DeepL.", "Translate"],
+de:["Automatisch übersetzen", "Die Übersetzung erscheint beim Tippen. Wenn aus, zeigt das Wortfenster die Schaltfläche „Übersetzen“.", "Verzögerung vor dem Übersetzen", "Je kürzer die Verzögerung, desto schneller die Übersetzung, aber desto mehr Anfragen gehen an DeepL.", "Übersetzen"],
+es:["Traducir automáticamente", "La traducción aparece mientras escribes. Si lo desactivas, la ficha de la palabra mostrará el botón «Traducir».", "Espera antes de traducir", "Con menos espera la traducción llega antes, pero se envían más solicitudes a DeepL.", "Traducir"],
+ja:["自動で翻訳", "入力中に訳が表示されます。オフにすると、単語画面に「翻訳」ボタンが表示されます。", "翻訳までの待ち時間", "短いほど早く訳されますが、DeepLへのリクエストが増えます。", "翻訳"]};
+for(const l of LANGS)['autoTr','autoHint','delay','delayHint','doTr'].forEach((k,i)=>T[l][k]=W[l][i]);
+const V={
+ru:["Вставить", "Не удалось вставить из буфера"],
+pl:["Wklej", "Nie udało się wkleić ze schowka"],
+en:["Paste", "Couldn’t paste from the clipboard"],
+de:["Einfügen", "Einfügen aus der Zwischenablage fehlgeschlagen"],
+es:["Pegar", "No se pudo pegar desde el portapapeles"],
+ja:["ペースト", "クリップボードから貼り付けられませんでした"]};
+for(const l of LANGS)['paste','noPaste'].forEach((k,i)=>T[l][k]=V[l][i]);

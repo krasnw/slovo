@@ -124,3 +124,9 @@ body.typing #bar{display:none}body.typing #main{gap:10px;padding-bottom:10px}bod
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--fill);border-radius:22px;padding:4px}
 .seg button{min-height:48px;min-width:0;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 6px;font-size:15px;font-weight:600;line-height:1.1}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg .flag{width:26px;height:26px}
+.rng>span{display:flex;justify-content:space-between;gap:12px}.rng b{color:var(--mute);font-weight:600}
+.rng input{padding:0;min-height:44px;background:none;appearance:auto;-webkit-appearance:auto;accent-color:var(--blue)}
+.trbtn{display:block;margin:12px auto 0}
+.fw{position:relative}.fw .big{padding-inline:56px}
+.paste{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--fill);color:var(--ink);place-items:center}
+.fw:focus-within .paste{display:grid}.paste .ic{width:22px;height:22px}
