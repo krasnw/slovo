@@ -299,7 +299,8 @@
   .c-chip .c-icon { --icon-size: 16px; stroke-width: 3; }
 
   /* ---------- строка списка: lead · main · trail ---------- */
-  .c-list { display: grid; gap: var(--space-3); }
+  /* minmax(0, 1fr): строка не растягивается шире списка, длинная подпись обрезается многоточием */
+  .c-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
   .c-list--grouped {
     gap: 0; background: var(--color-surface-1); border-radius: var(--radius-lg); overflow: hidden;
     border: var(--border-width) solid var(--border-color-card); box-shadow: var(--shadow-card);
