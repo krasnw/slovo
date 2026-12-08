@@ -53,6 +53,7 @@
     --border-width: 1px;
     --border-color-card: rgba(255, 255, 255, .7);
     --border-color-control: rgba(255, 255, 255, .6);
+    --glass-line: rgba(21, 21, 26, .16);     /* обводка контролов, лежащих на стекле */
     --shadow-card: 0 20px 50px -24px rgba(40, 40, 80, .25);
     --shadow-raised: none;
     --shadow-overlay: 0 20px 50px -20px rgba(40, 40, 80, .3);
@@ -70,10 +71,7 @@
     --card-front-text: var(--color-text);
     --card-back-bg: rgba(255, 255, 255, .8);
     --card-back-text: #15151a;
-    /* кнопки на карточке — без заливки, только обводка: часть той же стеклянной поверхности */
-    --card-tool-bg: transparent;
     --card-back-tool-bg: transparent;
-    --card-tool-border: color-mix(in srgb, currentColor 28%, transparent);
     --card-back-secondary: #4a4a55;
   }
 
@@ -113,6 +111,7 @@
 
     --border-color-card: rgba(255, 255, 255, .08);
     --border-color-control: rgba(255, 255, 255, .08);
+    --glass-line: rgba(255, 255, 255, .2);
     --shadow-card: 0 20px 60px -20px rgba(0, 0, 0, .6);
     --shadow-overlay: 0 20px 60px -20px rgba(0, 0, 0, .6);
     --color-flag-ring: rgba(255, 255, 255, .18);
@@ -132,13 +131,32 @@
   }
 
   @media (prefers-contrast: more) {
-    [data-theme="glass"] { --color-text-secondary: #33333c; --color-surface-1: rgba(255, 255, 255, .8); --border-color-card: rgba(21, 21, 26, .35); }
-    [data-theme="glass"][data-scheme="dark"] { --color-text-secondary: #d6d6de; --color-surface-1: rgba(28, 28, 34, .82); --border-color-card: rgba(255, 255, 255, .3); }
+    [data-theme="glass"] { --color-text-secondary: #33333c; --color-surface-1: rgba(255, 255, 255, .8); --border-color-card: rgba(21, 21, 26, .35); --glass-line: rgba(21, 21, 26, .45); }
+    [data-theme="glass"][data-scheme="dark"] { --color-text-secondary: #d6d6de; --color-surface-1: rgba(28, 28, 34, .82); --border-color-card: rgba(255, 255, 255, .3); --glass-line: rgba(255, 255, 255, .45); }
   }
 
   /* Пока открыта шторка, экран не делаем полупрозрачным: opacity < 1 у .app отключает размытие под карточкой,
      и Safari после закрытия шторки не всегда возвращает его. Экран и так приглушает подложка шторки. */
   [data-theme="glass"] body.sheeted .app { opacity: 1; }
+  /* Правило слоёв. Первый слой лежит на живом фоне — карточка, шторка, нижняя панель — и это матовое стекло.
+     Всё, что лежит на стекле (кнопки, поля, сегменты, группы строк, плитки), — без своей заливки и размытия,
+     только с тонкой обводкой: второй слой стекла поверх первого выглядит серой плашкой.
+     Токены переопределяются у детей поверхности, поэтому сама поверхность их не получает. */
+  [data-theme="glass"] :is(.c-card__face, .c-empty, .c-sheet) > * {
+    --color-surface-1: transparent;
+    --color-surface-2: transparent;
+    --surface-blur: none;
+    --border-color-control: var(--glass-line);
+    --border-color-card: var(--glass-line);
+    --shadow-card: none;
+    --shadow-raised: none;
+    --card-tool-bg: transparent;
+    --card-back-tool-bg: transparent;
+  }
+  /* у кнопок по умолчанию обводки нет — на стекле она нужна, чтобы было видно границу */
+  [data-theme="glass"] :is(.c-card__face, .c-empty, .c-sheet) .c-btn:is(.c-btn--secondary, .c-btn--raised, .c-sheet__close),
+  [data-theme="glass"] .c-card__tools .c-btn { --btn-border: var(--glass-line); }
+
   /* неактивная стеклянная кнопка блёкнет цветом текста, а не прозрачностью — по той же причине */
   [data-theme="glass"] .c-btn--secondary:disabled { opacity: 1; --btn-fg: color-mix(in srgb, var(--color-text) 40%, transparent); }
 }
