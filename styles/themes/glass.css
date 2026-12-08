@@ -1,0 +1,142 @@
+/* Тема «Стекло» (glassmorphism): полупрозрачные поверхности с размытием поверх живого фона.
+   Фон рисует backdrop.js из цветов акцента: шевелится при касаниях и свайпах, без них замирает.
+   Значения поверхностей — как в odin (apps/web/src/styles.css), текст чуть контрастнее: под стеклом цветное пятно. */
+@layer theme {
+  [data-theme="glass"] {
+    color-scheme: light;
+
+    --live-bg: on;
+    --surface-blur: blur(24px) saturate(150%);
+    --blob-opacity: .45;
+    --grain-opacity: .06;
+
+    --radius-card: 28px;
+
+    --color-bg: #f3f2f7;
+    --color-surface-1: rgba(255, 255, 255, .55);
+    --color-surface-2: rgba(255, 255, 255, .78);
+    --color-surface-overlay: rgba(255, 255, 255, .72);
+    --color-inverse-surface: rgba(21, 21, 26, .86);
+    --color-on-inverse: #ffffff;
+    --color-on-inverse-accent: #8fc3ff;
+
+    --color-text: #15151a;
+    --color-text-secondary: #4a4a55;
+    --color-text-tertiary: #8e8e99;
+    --color-icon-secondary: #6a6a75;
+    --color-border: rgba(21, 21, 26, .2);
+    --color-hairline: rgba(21, 21, 26, .08);
+    --color-scrim: rgba(20, 20, 35, .3);
+
+    --color-success: #0b7a32;
+    --color-success-surface: rgba(223, 246, 230, .85);
+    --color-danger: #c4161c;
+    --color-danger-surface: rgba(255, 229, 229, .85);
+    --color-danger-solid: #c4161c;
+    --color-on-danger: #ffffff;
+    --color-warning: #7a5200;
+    --color-warning-surface: rgba(255, 241, 214, .88);
+
+    --color-accent: #0070eb;
+    --color-on-accent: #ffffff;
+    --color-accent-text: #0070eb;
+    --color-accent-surface: color-mix(in srgb, var(--color-accent) 18%, transparent);
+    --color-focus: var(--color-accent-text);
+
+    --icon-tile-bg-1: rgba(255, 255, 255, .7);
+    --icon-tile-bg-2: rgba(255, 255, 255, .7);
+    --icon-tile-bg-3: rgba(255, 255, 255, .7);
+    --icon-tile-bg-4: rgba(255, 255, 255, .7);
+    --icon-tile-bg-5: rgba(255, 255, 255, .7);
+    --icon-tile-fg: var(--color-text);
+
+    --border-width: 1px;
+    --border-color-card: rgba(255, 255, 255, .7);
+    --border-color-control: rgba(255, 255, 255, .6);
+    --shadow-card: 0 20px 50px -24px rgba(40, 40, 80, .25);
+    --shadow-raised: none;
+    --shadow-overlay: 0 20px 50px -20px rgba(40, 40, 80, .3);
+    --color-flag-ring: rgba(255, 255, 255, .6);
+
+    --press-opacity: .7;
+    --press-scale: .98;
+    --state-hover: color-mix(in srgb, currentColor 6%, transparent);
+
+    --seg-selected-bg: rgba(255, 255, 255, .9);
+    --seg-selected-shadow: 0 1px 3px rgba(40, 40, 80, .15);
+
+    --card-word-align: flex-start;
+    --card-front-bg: var(--color-surface-1);
+    --card-front-text: var(--color-text);
+    --card-back-bg: rgba(255, 255, 255, .8);
+    --card-back-text: #15151a;
+    /* кнопки на карточке — без заливки, только обводка: часть той же стеклянной поверхности */
+    --card-tool-bg: transparent;
+    --card-back-tool-bg: transparent;
+    --card-tool-border: color-mix(in srgb, currentColor 28%, transparent);
+    --card-back-secondary: #4a4a55;
+  }
+
+  [data-theme="glass"][data-scheme="dark"] {
+    color-scheme: dark;
+    --blob-opacity: .85;
+    --grain-opacity: .12;
+
+    --color-bg: #0e0e12;
+    --color-surface-1: rgba(28, 28, 34, .55);
+    --color-surface-2: rgba(255, 255, 255, .1);
+    --color-surface-overlay: rgba(22, 22, 28, .72);
+    --color-inverse-surface: rgba(244, 244, 246, .9);
+    --color-on-inverse: #15151a;
+    --color-on-inverse-accent: #0058b8;
+
+    --color-text: #f4f4f6;
+    --color-text-secondary: #b8b8c2;
+    --color-text-tertiary: #6e6e78;
+    --color-icon-secondary: #9a9aa5;
+    --color-border: rgba(255, 255, 255, .2);
+    --color-hairline: rgba(255, 255, 255, .08);
+    --color-scrim: rgba(0, 0, 0, .45);
+
+    --color-success: #4cd471;
+    --color-success-surface: rgba(18, 48, 28, .8);
+    --color-danger: #ff6961;
+    --color-danger-surface: rgba(58, 22, 24, .8);
+    --color-warning: #ffc861;
+    --color-warning-surface: rgba(58, 42, 12, .8);
+
+    --icon-tile-bg-1: rgba(255, 255, 255, .1);
+    --icon-tile-bg-2: rgba(255, 255, 255, .1);
+    --icon-tile-bg-3: rgba(255, 255, 255, .1);
+    --icon-tile-bg-4: rgba(255, 255, 255, .1);
+    --icon-tile-bg-5: rgba(255, 255, 255, .1);
+
+    --border-color-card: rgba(255, 255, 255, .08);
+    --border-color-control: rgba(255, 255, 255, .08);
+    --shadow-card: 0 20px 60px -20px rgba(0, 0, 0, .6);
+    --shadow-overlay: 0 20px 60px -20px rgba(0, 0, 0, .6);
+    --color-flag-ring: rgba(255, 255, 255, .18);
+
+    --seg-selected-bg: rgba(255, 255, 255, .16);
+    --seg-selected-shadow: none;
+
+    --card-back-bg: rgba(44, 44, 52, .72);
+    --card-back-text: #f4f4f6;
+    --card-back-secondary: #c4c4cc;
+  }
+
+  /* «Уменьшить прозрачность» в системе: плотные поверхности без размытия, фон без пятна */
+  @media (prefers-reduced-transparency: reduce) {
+    [data-theme="glass"] { --live-bg: off; --surface-blur: none; --color-surface-1: #ffffff; --color-surface-overlay: #f3f2f7; --card-front-bg: #ffffff; --card-back-bg: #ffffff; }
+    [data-theme="glass"][data-scheme="dark"] { --color-surface-1: #1c1c22; --color-surface-overlay: #0e0e12; --card-front-bg: #1c1c22; --card-back-bg: #2c2c34; }
+  }
+
+  @media (prefers-contrast: more) {
+    [data-theme="glass"] { --color-text-secondary: #33333c; --color-surface-1: rgba(255, 255, 255, .8); --border-color-card: rgba(21, 21, 26, .35); }
+    [data-theme="glass"][data-scheme="dark"] { --color-text-secondary: #d6d6de; --color-surface-1: rgba(28, 28, 34, .82); --border-color-card: rgba(255, 255, 255, .3); }
+  }
+
+  /* Пока открыта шторка, экран не делаем полупрозрачным: opacity < 1 у .app отключает размытие под карточкой,
+     и Safari после закрытия шторки не всегда возвращает его. Экран и так приглушает подложка шторки. */
+  [data-theme="glass"] body.sheeted .app { opacity: 1; }
+}

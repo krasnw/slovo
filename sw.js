@@ -1,9 +1,9 @@
 // Офлайн: сначала сеть (чтобы обновления приходили сразу), при её отсутствии — копия.
 // При каждом обновлении меняйте VERSION и номера ?v= в index.html.
-const VERSION = 13;
+const VERSION = 14;
 const C = 'slovo-v' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
-  ...['styles/tokens.css', 'styles/base.css', 'styles/components.css', 'styles/themes/minimal.css', 'styles/themes/paper.css', 'i18n.js', 'app.js'].map(f => f + '?v=' + VERSION)];
+  ...['styles/tokens.css', 'styles/base.css', 'styles/components.css', 'styles/themes/minimal.css', 'styles/themes/paper.css', 'styles/themes/glass.css', 'i18n.js', 'backdrop.js', 'app.js'].map(f => f + '?v=' + VERSION)];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));

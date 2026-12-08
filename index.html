@@ -14,16 +14,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <!-- стиль, схема и размер текста до первой отрисовки, чтобы не было вспышки -->
 <script>(function(){var d={};try{d=JSON.parse(localStorage.getItem('slovo.db'))||{}}catch(e){}var r=document.documentElement;
-r.dataset.theme=d.theme==='paper'?'paper':'minimal';
+r.dataset.theme=['paper','glass'].indexOf(d.theme)>=0?d.theme:'minimal';
 r.dataset.scheme=d.scheme==='dark'||d.scheme==='light'?d.scheme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 var z=[15,16,17.5,19][d.textSize];if(z)r.style.setProperty('--root-size',z+'px')})()</script>
-<link rel="stylesheet" href="styles/tokens.css?v=13">
-<link rel="stylesheet" href="styles/base.css?v=13">
-<link rel="stylesheet" href="styles/components.css?v=13">
-<link rel="stylesheet" href="styles/themes/minimal.css?v=13">
-<link rel="stylesheet" href="styles/themes/paper.css?v=13">
+<link rel="stylesheet" href="styles/tokens.css?v=14">
+<link rel="stylesheet" href="styles/base.css?v=14">
+<link rel="stylesheet" href="styles/components.css?v=14">
+<link rel="stylesheet" href="styles/themes/minimal.css?v=14">
+<link rel="stylesheet" href="styles/themes/paper.css?v=14">
+<link rel="stylesheet" href="styles/themes/glass.css?v=14">
 </head>
 <body>
+<!-- живой фон темы «Стекло»: в других темах скрыт -->
+<div class="c-backdrop" id="backdrop" aria-hidden="true" hidden><canvas></canvas></div>
 <main class="app" id="main">
   <div class="stage" id="stage"></div>
   <form class="c-composer" id="ask" autocomplete="off" hidden><input class="c-input" id="ans" maxlength="300" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="c-btn c-btn--primary c-btn--icon" id="ansOk"></button></form>
@@ -170,7 +173,8 @@ var z=[15,16,17.5,19][d.textSize];if(z)r.style.setProperty('--root-size',z+'px')
 <div class="c-toast" id="toast" role="status" hidden></div>
 
 <!-- при каждом обновлении меняйте номер ?v= здесь и VERSION в sw.js -->
-<script src="i18n.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="i18n.js?v=14"></script>
+<script src="backdrop.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

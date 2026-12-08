@@ -135,7 +135,7 @@
   .c-card__note::-webkit-scrollbar { display: none; }
   .c-card__foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-4); min-height: calc(var(--control-sm) + var(--space-4) + 4px); }
   .c-card__tools { display: flex; gap: var(--space-3); }
-  .c-card__tools .c-btn { --btn-h: 48px; --btn-bg: var(--color-surface-2); }
+  .c-card__tools .c-btn { --btn-h: 48px; --btn-bg: var(--card-tool-bg, var(--color-surface-2)); --btn-border: var(--card-tool-border, transparent); }
   .c-card__face--back .c-card__tools .c-btn { --btn-bg: var(--card-back-tool-bg); --btn-fg: var(--card-back-text); }
   .c-card__count { font-size: var(--text-footnote); font-weight: var(--weight-semibold); color: var(--color-text-secondary); white-space: nowrap; }
   .c-card__count b { color: var(--color-text); font-size: var(--text-body); }
@@ -343,14 +343,16 @@
   .c-check .c-icon { --icon-size: var(--icon-sm); stroke-width: 3; }
   [aria-pressed="true"] > .c-check, .c-check.is-on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
 
-  /* свайп строки влево: действие во всю высоту */
-  .c-swipe { position: relative; border-radius: var(--radius-lg); overflow: hidden; }
+  /* свайп строки влево: красная подложка целиком лежит под строкой,
+     строка укорачивается справа и открывает её; слово остаётся на месте */
+  .c-swipe { --swipe-reveal: 72px; position: relative; border-radius: var(--radius-lg); }
   .c-swipe__action {
-    position: absolute; top: 0; right: 0; bottom: 0; width: 72px; display: grid; place-items: center;
+    position: absolute; inset: 0; border-radius: inherit; display: flex; align-items: center; justify-content: flex-end;
+    padding-right: calc((var(--swipe-reveal) - var(--icon-lg)) / 2);
     background: var(--color-danger-solid); color: var(--color-on-danger); visibility: hidden;
   }
   .c-swipe.is-moved > .c-swipe__action { visibility: visible; }
-  .c-swipe > .c-row { touch-action: pan-y; transition: transform var(--dur-base); }
+  .c-swipe > .c-row { position: relative; z-index: 1; touch-action: pan-y; transition: width var(--dur-base) var(--ease-out); }
 
   /* панель над списком: обычный режим и режим выбора */
   .c-toolbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: var(--control-sm); margin: 0 0 var(--space-2); }
@@ -452,4 +454,41 @@
   /* «Размер текста»: буква A разного размера */
   .c-ts { font-family: var(--font-display); font-weight: var(--weight-bold); line-height: 1; }
   .c-ts--0 { font-size: 13px; } .c-ts--1 { font-size: 16px; } .c-ts--2 { font-size: 20px; } .c-ts--3 { font-size: 24px; }
+}
+
+@layer components {
+  /* элемент, который исчезает сам (кнопка отмены на карточке) */
+  .c-fade { transition: opacity var(--dur-base), transform var(--dur-base); }
+  .c-fade.is-gone { opacity: 0; transform: scale(.9); pointer-events: none; }
+}
+
+@layer components {
+  /* Поверхности, под которыми тема может размыть фон (--surface-blur). В «Минимализме» и «Бумаге» — none. */
+  .c-btn--secondary, .c-card__face, .c-empty, .c-sheet, .c-seg, .c-input, .c-chip, .c-list--grouped,
+  .c-list:not(.c-list--grouped) > .c-row, .c-swipe > .c-row, .c-stat, .c-swatches, .c-toggle-row,
+  .c-toast, .c-bubble--ai, .c-sheet__close {
+    -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur);
+  }
+
+  /* Живой фон: холст WebGL (backdrop.js) и запасные CSS-пятна, если WebGL нет. Цвета — от акцента. */
+  .c-backdrop { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background-color: var(--color-bg); }
+  .c-backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  .c-backdrop.is-live canvas { display: block; }
+  .c-backdrop::before {
+    content: ""; position: absolute; inset: -20%; opacity: var(--blob-opacity); filter: blur(60px);
+    background:
+      radial-gradient(40% 35% at 78% 70%, oklch(from var(--color-accent) l c calc(h + 60)) 0%, transparent 70%),
+      radial-gradient(35% 40% at 92% 95%, oklch(from var(--color-accent) l c calc(h + 140)) 0%, transparent 70%),
+      radial-gradient(45% 40% at 60% 100%, var(--color-accent) 0%, transparent 70%),
+      radial-gradient(30% 30% at 12% 85%, oklch(from var(--color-accent) l c calc(h - 50)) 0%, transparent 70%);
+  }
+  .c-backdrop.is-live::before { display: none; }
+  /* зерно поверх, как на плёнке */
+  .c-backdrop::after {
+    content: ""; position: absolute; inset: 0; opacity: var(--grain-opacity); mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .c-backdrop::before, .c-backdrop::after, .c-backdrop canvas { display: none !important; }
+  }
 }

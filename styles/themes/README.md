@@ -46,10 +46,18 @@
 
 Сегменты: `--seg-selected-bg`, `--seg-selected-shadow`.
 
-Карточка: `--card-word-align` (положение слова по вертикали: `flex-start`, `center`, `flex-end`), `--card-front-bg`, `--card-front-text`, `--card-back-bg`, `--card-back-text`, `--card-back-tool-bg`, `--card-back-secondary`.
+Карточка: `--card-word-align` (положение слова по вертикали: `flex-start`, `center`, `flex-end`), `--card-front-bg`, `--card-front-text`, `--card-back-bg`, `--card-back-text`, `--card-back-tool-bg`, `--card-back-secondary`. По желанию: `--card-tool-bg` и `--card-tool-border` — заливка и обводка кнопок на лицевой стороне (в `glass.css` кнопки прозрачные, с обводкой).
 
 ## Что тема может переопределить по желанию
 
 Любую шкалу из `tokens.css`: радиусы (`--radius-*`, `--radius-button`), шрифты (`--font-body`, `--font-display`), начертания и трекинг, длительности (`--dur-*`), толщину линий иконок (`--icon-stroke`). Пример — `paper.css`: засечки, малые радиусы, прямоугольные кнопки, рамки и тени.
+
+Стекло и фон (значения по умолчанию в `tokens.css`):
+
+- `--surface-blur` — `backdrop-filter` под поверхностями. По умолчанию `none`.
+- `--live-bg` — `on` включает живой фон (`backdrop.js`, WebGL): пятно из цветов акцента, которое шевелится от тапов и свайпов и замирает через 2.5 с покоя. По умолчанию `off`.
+- `--blob-opacity`, `--grain-opacity` — насыщенность пятна и зерно поверх.
+
+Без WebGL рисуется запасной фон на CSS из того же акцента. Пример — `glass.css`: полупрозрачные поверхности поверх живого фона. При `prefers-reduced-transparency` тема отключает фон и делает поверхности плотными, при `prefers-reduced-motion` фон не анимируется.
 
 Для `prefers-contrast: more` в теме переопределяются только роли: темнее `--color-text-secondary`, появляются рамки.

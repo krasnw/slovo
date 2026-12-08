@@ -80,3 +80,4 @@ de:["Übrig","Zurück","Stil","Minimal","Papier","Darstellung","Auto","Hell","Du
 es:["Quedan","Atrás","Estilo","Minimalista","Papel","Apariencia","Auto","Claro","Oscuro","Tamaño del texto","Pequeño","Normal","Grande","Muy grande","Vibrar al responder","Añade tu primera palabra","Avanzado","Modo","Dirección","Palabras","Lista","IA","Grupos","Cantidad","Palabra nueva","Borrar búsqueda"],
 ja:["残り","戻る","スタイル","ミニマル","ペーパー","外観","自動","ライト","ダーク","文字サイズ","小","標準","大","特大","回答時に振動","最初の単語を追加","詳細設定","モード","方向","単語","リスト","AI","グループ","数","新しい単語","検索をクリア"]};
 for(const l of LANGS)'left back look thMinimal thPaper scheme schAuto schLight schDark textSize tsS tsM tsL tsXL haptic addFirst more secMode secDir secWords tabList tabAi groups count newWord clearQ'.split(' ').forEach((k,i)=>T[l][k]=DS[l][i]);
+const GL={ru:'Стекло',pl:'Szkło',en:'Glass',de:'Glas',es:'Cristal',ja:'ガラス'};for(const l of LANGS)T[l].thGlass=GL[l];

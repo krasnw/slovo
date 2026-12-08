@@ -72,6 +72,12 @@
     --ease-out: cubic-bezier(.3, .8, .3, 1);
     --ease-in: cubic-bezier(.4, 0, 1, 1);
 
+    /* стекло и живой фон: в обычных темах выключены, тема «Стекло» их включает */
+    --surface-blur: none;          /* backdrop-filter под поверхностями */
+    --live-bg: off;                /* on — app.js рисует живой фон (backdrop.js) */
+    --blob-opacity: .8;
+    --grain-opacity: .1;
+
     /* фокус */
     --focus-width: 3px;
     --focus-offset: 2px;

@@ -14,7 +14,7 @@ const AI={gemini:{n:'Google Gemini',u:'https://generativelanguage.googleapis.com
 const AIK='slovo.ai.';
 
 /* ---------- внешний вид: стиль, схема, акцент, размер текста ---------- */
-const THEMES=['minimal','paper'],SCHEMES=['auto','light','dark'],SIZES=[15,16,17.5,19];
+const THEMES=['minimal','paper','glass'],SCHEMES=['auto','light','dark'],SIZES=[15,16,17.5,19];
 // готовые акценты подобраны так, чтобы белый текст на них давал контраст от 4.5:1
 const ACCENTS=[['blue','#0070eb'],['indigo','#5856d6'],['purple','#a843db'],['pink','#ea002d'],['red','#ea0c00'],['orange','#b55c00'],['green','#208637'],['teal','#088093'],['graphite','#6e6e73']];
 const OLDACC={'#007aff':'#0070eb','#af52de':'#a843db','#ff2d55':'#ea002d','#ff3b30':'#ea0c00','#f57c00':'#b55c00','#28a745':'#208637','#0a9db5':'#088093'};
@@ -35,6 +35,7 @@ function applyLook(){
   r.style.setProperty('--color-accent',a);r.style.setProperty('--color-on-accent',on);
   r.style.setProperty('--color-accent-text',reach(a,bgs,4.5,dark?1:-1));   // ссылки и иконки: от 4.5:1 на любой поверхности
   const bg=v('--color-bg');if(isHex(bg))$('themeColor').content=bg;
+  if(window.Backdrop)Backdrop.sync();   // живой фон: включается темой (--live-bg) и берёт цвета акцента
 }
 mq.addEventListener('change',()=>{if(db.scheme==='auto')applyLook()});
 // длительность из токена движения, в миллисекундах
@@ -192,6 +193,8 @@ document.querySelectorAll('.c-sheet').forEach(s=>{
 /* ---------- повторение ---------- */
 const DAYS=[1,3,7,16,35,80,180];
 let cur=null,flipped=false,busy=false,practice=null,forced=null,hist=[],answer='',checked='',refocus=false;
+// отмена на карточке видна только 4 секунды после ответа (на экране «На сегодня всё» — всегда)
+const UNDO_MS=4000;let undoUntil=0,undoTimer=0;
 const deck=()=>db.words.filter(x=>x.lang===db.cur);
 const groups=l=>[...new Set(db.words.filter(x=>x.lang===l).flatMap(x=>x.gs))].sort((a,b)=>a.localeCompare(b,db.ui));
 const inG=(x,g)=>g===''?!x.gs.length:x.gs.includes(g);   // '' — «Без группы»
@@ -232,12 +235,13 @@ function bump(day,lang,n,ok){
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function grade(ok){
   if(!cur||busy)return;busy=true;
+  if(window.Backdrop)Backdrop.poke();
   if(db.haptic&&navigator.vibrate)try{navigator.vibrate(ok?8:[6,40,6])}catch(_){}
   const{w,d}=cur,day=dayKey();
   hist.push({id:w.id,d,lang:w.lang,day,ok,old:{due:w.due,step:w.step,rdue:w.rdue,rstep:w.rstep,hard:w.hard},practice:practice&&[...practice]});if(hist.length>20)hist.shift();
   if(practice){const p=practice.shift();if(!ok)practice.push(p)}else schedule(w,d,ok);
   w.hard=ok?Math.max(0,w.hard-1):Math.min(8,w.hard+2);bump(day,w.lang,1,ok?1:0);
-  forced=null;answer='';checked='';refocus=db.mode==='type';save();
+  forced=null;answer='';checked='';refocus=db.mode==='type';undoUntil=Date.now()+UNDO_MS;save();
   const m=document.querySelector('.c-card__mover'),dur=ms('--dur-base');
   const done=()=>{busy=false;render();const n=document.querySelector('.c-card__mover');if(n&&n.animate&&!reduced())n.animate([{transform:'scale(.94)',opacity:0},{transform:'none',opacity:1}],{duration:dur,easing:'ease-out'})};
   if(m&&m.animate&&!reduced()){
@@ -249,7 +253,7 @@ function undoGrade(){
   const w=db.words.find(y=>y.id===x.id);
   bump(x.day,x.lang,-1,x.ok?-1:0);
   if(w){Object.assign(w,x.old);practice=x.practice;forced=practice?null:{id:x.id,d:x.d}}
-  save();answer='';checked='';render();
+  undoUntil=0;save();answer='';checked='';render();
 }
 /* озвучка */
 const VOICE={ru:'ru-RU',pl:'pl-PL',en:'en-US',de:'de-DE',es:'es-ES',ja:'ja-JP'};
@@ -291,14 +295,17 @@ function face(side,txt,lang,{sub,note,say,ctx,ctxLang}={}){
   top.append(a);if(sub)top.append(h('div','c-card__sub',sub));
   const f=h('div','c-card__face c-card__face--'+side,top),low=h('div','c-card__bottom');if(note)low.append(h('div','c-card__note',note));
   const foot=h('div','c-card__foot'),left=h('div','c-card__tools');
-  if(side==='front'&&hist.length)left.append(ibtn('undo','undoAns',undoGrade));
   if(say)left.append(ibtn('say','say',()=>speak(say.w,say.lang)));
   if(say&&aiOn())left.append(ibtn('ask','askAi',()=>openAsk(say)));
+  // отмена последней: справа от остальных кнопок, чтобы при исчезновении ничего не сдвигалось
+  const rest=undoUntil-Date.now();
+  if(side==='front'&&hist.length&&rest>0){const u=ibtn('undo','undoAns',undoGrade);u.classList.add('c-fade');left.append(u);
+    undoTimer=setTimeout(()=>{u.classList.add('is-gone');setTimeout(()=>u.remove(),ms('--dur-base'))},rest)}
   foot.append(left);
   if(side==='front'){const n=practice?practice.length:queue().length;foot.append(h('span','c-card__count',t('left')+' ',h('b','',String(n))))}
   if(side==='front'||say)low.append(foot);f.append(low);return f}
 function render(){
-  if(busy)return;
+  if(busy)return;clearTimeout(undoTimer);
   cur=pick();flipped=false;const st=$('stage'),ask=$('ask');ask.hidden=true;
   if(cur){
     const w=cur.w,k=kind(cur),rev=k==='type'||(db.both?cur.d===1:db.rev);let F,B,ft,bt;
@@ -342,7 +349,7 @@ function renderBar(){
   if(on)g.append(h('i','c-btn__dot'));g.ariaLabel=t('study')+': '+(v===undefined?t('allWords'):fname(v));g.onclick=openFlt;b.replaceChildren(l,a,g,f);
 }
 function flip(c,back,front){
-  if(busy)return;flipped=!flipped;c.classList.toggle('is-flipped',flipped);const[F,B]=c.children;
+  if(busy)return;if(window.Backdrop)Backdrop.poke();flipped=!flipped;c.classList.toggle('is-flipped',flipped);const[F,B]=c.children;
   F.inert=flipped;B.inert=!flipped;F.setAttribute('aria-hidden',flipped);B.setAttribute('aria-hidden',!flipped);
   c.setAttribute('aria-label',(flipped?back:front)+'. '+t('flipHint'));
   $('ask').hidden=flipped||!cur||kind(cur)!=='type'||!!checked;renderBar();fit();
@@ -413,7 +420,7 @@ function wordRow(x){
   const i=row({title:x.w,sub}),d=h('button','c-swipe__action',ic('del')),r=h('div','c-swipe',d,i);
   d.type='button';d.ariaLabel=t('del');d.onclick=()=>remove(x);
   let x0=null,base=0,dx=0,mv=false;
-  const set=v=>{i.style.transform=v?`translateX(${v}px)`:'';r.classList.toggle('is-moved',v<0)};
+  const set=v=>{i.style.width=v?`calc(100% - ${-v}px)`:'';r.classList.toggle('is-moved',v<0)};   // строка укорачивается, подложка под ней
   const shut=()=>{base=0;set(0)};
   i.onpointerdown=e=>{if(e.button)return;if(openRow&&openRow!==shut)openRow();x0=e.clientX;dx=0;mv=false};
   i.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(!mv&&Math.abs(dx)>8){mv=true;i.style.transition='none';try{i.setPointerCapture(e.pointerId)}catch(_){}}if(mv)set(Math.max(-96,Math.min(0,base+dx)))};
