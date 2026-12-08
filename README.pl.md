@@ -24,7 +24,7 @@ Darmowe fiszki do nauki słówek z powtórkami w odstępach. Jedna strona HTML: 
 - Trudne słowa, statystyki i cofanie ostatniej odpowiedzi.
 - Dodawanie wielu słów naraz jako listy. Niezapisane słowa zostają w szkicu.
 - Automatyczne tłumaczenie w obie strony przez DeepL (opcjonalnie).
-- Interfejs po rosyjsku, polsku, angielsku, niemiecku, hiszpańsku i japońsku. Jasny i ciemny motyw.
+- Interfejs po rosyjsku, polsku, angielsku, niemiecku, hiszpańsku i japońsku. Dwa style (minimalizm i papier), jasny i ciemny motyw, własny kolor akcentu i rozmiar tekstu.
 - Działa bez internetu. Kopię zapasową zapiszesz i wczytasz w ustawieniach.
 
 ## Instalacja na iPhonie

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="minimal" data-scheme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,138 +8,169 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Slovo">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" id="themeColor">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="styles.css?v=11">
+<!-- стиль, схема и размер текста до первой отрисовки, чтобы не было вспышки -->
+<script>(function(){var d={};try{d=JSON.parse(localStorage.getItem('slovo.db'))||{}}catch(e){}var r=document.documentElement;
+r.dataset.theme=d.theme==='paper'?'paper':'minimal';
+r.dataset.scheme=d.scheme==='dark'||d.scheme==='light'?d.scheme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+var z=[15,16,17.5,19][d.textSize];if(z)r.style.setProperty('--root-size',z+'px')})()</script>
+<link rel="stylesheet" href="styles/tokens.css?v=12">
+<link rel="stylesheet" href="styles/base.css?v=12">
+<link rel="stylesheet" href="styles/components.css?v=12">
+<link rel="stylesheet" href="styles/themes/minimal.css?v=12">
+<link rel="stylesheet" href="styles/themes/paper.css?v=12">
 </head>
 <body>
-<main id="main">
+<main class="app" id="main">
   <div class="stage" id="stage"></div>
-  <form class="ask" id="ask" autocomplete="off" hidden><input id="ans" maxlength="300" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="round" id="ansOk"></button></form>
-  <div class="bar" id="bar"></div>
+  <form class="c-composer" id="ask" autocomplete="off" hidden><input class="c-input" id="ans" maxlength="300" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="c-btn c-btn--primary c-btn--icon" id="ansOk"></button></form>
+  <nav class="c-bar" id="bar"></nav>
 </main>
-<div class="scrim" id="scrim"></div>
+<div class="c-scrim" id="scrim"></div>
 
-<section class="sheet" id="lib" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body">
-    <div class="hero"><button class="gear l" id="toStat"></button><button class="gear" id="toSet"></button><div class="dot" id="libIc"></div>
-      <h2 data-t="library"></h2><div class="sub" id="libSub"></div>
-      <button class="sel" id="libSel"></button><div class="hint" data-t="learnHint"></div></div>
-    <input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false">
-    <div class="selrow" id="selRow"><button id="selBtn"></button><button id="selAll" data-t="selAll"></button></div>
-    <div id="list"></div>
+<!-- Шапку листа (заголовок, «Назад», «Закрыть») строит app.js по data-title -->
+<section class="c-sheet" id="lib" data-title="library" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body">
+    <div class="c-list c-list--grouped">
+      <button class="c-row c-row--compact" id="libSel"></button>
+      <button class="c-row c-row--compact" id="toStat"></button>
+      <button class="c-row c-row--compact" id="toSet"></button>
+    </div>
+    <div class="c-search" id="qW"><input class="c-input" id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button class="c-btn c-btn--icon c-input__action" type="button" id="qX" hidden></button></div>
+    <div class="c-toolbar" id="selRow"><button class="c-btn c-btn--tertiary c-btn--sm" id="selCancel" data-t="cancel"></button><span class="c-toolbar__title" id="selN"></span><button class="c-btn c-btn--tertiary c-btn--sm" id="selBtn"></button></div>
+    <div class="c-list" id="list"></div>
   </div>
-  <div class="selbar" id="selBar" hidden><span id="selN"></span><button class="pill" id="selGo" data-t="toGroup"></button></div></section>
+  <div class="c-sheet__footer" id="selBar" hidden><button class="c-btn c-btn--primary c-btn--block" id="selGo" data-t="toGroup"></button></div></section>
 
-<section class="sheet" id="edit" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <form class="body" id="form" autocomplete="off">
-    <div class="fw"><input class="big" id="w" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" enterkeyhint="next"><button class="paste" type="button" data-f="w"></button></div><label class="lab" for="w" id="wl"></label>
-    <hr class="sep">
-    <div class="fw"><input class="big" id="tr" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" enterkeyhint="done"><button class="paste" type="button" data-f="tr"></button></div><label class="lab" for="tr" id="trl"></label>
-    <button class="pill trbtn" type="button" id="trBtn" data-t="doTr" hidden></button>
-    <p class="status" id="st" role="status"></p>
-    <div class="extra"><div class="nw"><textarea id="note" maxlength="1000" rows="3"></textarea><button class="nlink" type="button" id="noteAi" hidden></button></div>
-    <div><input id="grp" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"><div class="chips" id="chips"></div></div></div>
-    <div class="acts"><button class="pill" type="submit" data-t="save"></button><button class="lnk" type="button" id="clr" data-t="clear"></button><button class="lnk" type="button" id="toBulk" data-t="bulk"></button><button class="lnk" type="button" id="toGen" data-t="gen"></button><button class="txt" type="button" id="del" data-t="del"></button></div>
+<section class="c-sheet" id="edit" data-title="word" role="dialog" aria-modal="true" inert>
+  <form class="c-sheet__body" id="form" autocomplete="off">
+    <div class="c-tabs" id="addTabsEdit"></div>
+    <div class="c-stack">
+      <div class="c-field"><label class="c-field__label" for="w" id="wl"></label><div class="c-input-wrap"><input class="c-input c-input--lg" id="w" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" enterkeyhint="next"><button class="c-btn c-btn--icon c-input__action paste" type="button" data-f="w"></button></div></div>
+      <div class="c-field"><label class="c-field__label" for="tr" id="trl"></label><div class="c-input-wrap"><input class="c-input c-input--lg" id="tr" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="300" enterkeyhint="done"><button class="c-btn c-btn--icon c-input__action paste" type="button" data-f="tr"></button></div>
+        <div class="c-inline"><button class="c-btn c-btn--secondary c-btn--sm" type="button" id="trBtn" data-t="doTr" hidden></button></div></div>
+    </div>
+    <p class="c-status" id="st" role="status"></p>
+    <div class="c-stack u-mt-5">
+      <div class="c-field"><label class="c-field__label" for="note" id="noteL"></label><textarea class="c-input" id="note" maxlength="1000" rows="3"></textarea>
+        <div class="c-inline"><button class="c-btn c-btn--tertiary c-btn--sm" type="button" id="noteAi" hidden></button></div></div>
+      <div class="c-field"><span class="c-field__label" data-t="groups"></span><div class="c-chips" id="chips"></div><input class="c-input" id="grp" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>
+    </div>
+    <div class="c-actions"><button class="c-btn c-btn--primary c-btn--block" type="submit" data-t="save"></button><button class="c-btn c-btn--tertiary" type="button" id="clr" data-t="clear"></button></div>
+    <div class="c-actions c-actions--danger" id="delW"><button class="c-btn c-btn--danger" type="button" id="del" data-t="del"></button></div>
   </form></section>
 
-<section class="sheet" id="dict" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="dicts" style="margin:0 4px 16px"></h2><div id="dl"></div></div></section>
+<section class="c-sheet" id="dict" data-title="dicts" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-list" id="dl"></div></div></section>
 
-<section class="sheet" id="flt" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="study" style="margin:0 4px 16px"></h2><div class="chips" id="modes"></div><p class="hint" id="modeHint" style="margin-bottom:20px"></p><div class="seg" id="dirs"></div><p class="hint" id="dirHint" style="margin-bottom:20px"></p><div id="fl"></div><div class="acts"><button class="lnk" id="toGrps" data-t="mng"></button></div></div></section>
+<section class="c-sheet" id="flt" data-title="study" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body">
+    <h3 class="c-section-title" data-t="secMode"></h3><div class="c-seg" id="modes"></div><p class="c-hint" id="modeHint"></p>
+    <h3 class="c-section-title" data-t="secDir"></h3><div class="c-seg" id="dirs"></div><p class="c-hint" id="dirHint"></p>
+    <h3 class="c-section-title" data-t="secWords"></h3><div class="c-list" id="fl"></div>
+    <div class="c-actions c-actions--center"><button class="c-btn c-btn--tertiary" id="toGrps" data-t="mng"></button></div></div></section>
 
-<section class="sheet" id="stat" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="stats" style="margin:0 4px 16px"></h2><p class="hint" id="statLang" style="margin:-10px 4px 16px"></p><div class="tiles" id="tiles"></div><p class="hint" data-t="statHint"></p></div></section>
+<section class="c-sheet" id="stat" data-title="stats" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-stats" id="tiles"></div><p class="c-hint" data-t="statHint"></p></div></section>
 
-<section class="sheet" id="bulk" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="bulk" style="margin:0 4px 16px"></h2><form id="bForm"><p class="hint" data-t="bulkHint" style="margin:0 4px 12px"></p><div class="extra"><textarea id="bText" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><input id="bGrp" maxlength="60" autocorrect="off" spellcheck="false"></div><p class="status" id="bSt" role="status"></p><div class="acts"><button class="pill" type="submit" data-t="add"></button></div></form></div></section>
+<section class="c-sheet" id="bulk" data-title="add" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-tabs" id="addTabsBulk"></div>
+    <form id="bForm" class="c-stack"><p class="c-hint" data-t="bulkHint"></p>
+      <div class="c-field"><label class="c-field__label" for="bText" id="bTextL"></label><textarea class="c-input" id="bText" rows="8" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+      <div class="c-field"><label class="c-field__label" for="bGrp" id="bGrpL"></label><input class="c-input" id="bGrp" maxlength="60" autocorrect="off" spellcheck="false"></div>
+      <p class="c-status" id="bSt" role="status"></p>
+      <button class="c-btn c-btn--primary c-btn--block" type="submit" data-t="add"></button></form></div></section>
 
-<section class="sheet" id="grps" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="mng" style="margin:0 4px 16px"></h2><div id="gl"></div></div></section>
+<section class="c-sheet" id="grps" data-title="mng" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-list" id="gl"></div></div></section>
 
-<section class="sheet" id="grp1" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="group" style="margin:0 4px 16px"></h2><form id="gForm"><input id="gName" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"><p class="hint" data-t="grpHint"></p><div class="acts"><button class="pill" type="submit" data-t="save"></button><button class="txt" type="button" id="gDel" data-t="delGrp"></button></div></form></div></section>
+<section class="c-sheet" id="grp1" data-title="group" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><form id="gForm">
+    <div class="c-field"><label class="c-field__label" for="gName" id="gNameL"></label><input class="c-input" id="gName" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"></div><p class="c-hint" data-t="grpHint"></p>
+    <div class="c-actions"><button class="c-btn c-btn--primary c-btn--block" type="submit" data-t="save"></button></div>
+    <div class="c-actions c-actions--danger"><button class="c-btn c-btn--danger" type="button" id="gDel" data-t="delGrp"></button></div></form></div></section>
 
-<section class="sheet" id="ask1" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" id="askW" style="margin:0 4px"></h2><p class="hint" id="askTr" style="margin:4px 4px 0"></p>
-    <div class="qa" id="qa"></div><p class="status" id="askSt" role="status"></p>
-    <form class="ask" id="askF" autocomplete="off"><input id="askIn" maxlength="500" autocorrect="on" enterkeyhint="send"><button class="round" id="askGo"></button></form>
+<section class="c-sheet" id="ask1" data-title="" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body">
+    <div class="c-thread" id="qa"></div><p class="c-status" id="askSt" role="status"></p>
+    <form class="c-composer" id="askF" autocomplete="off"><input class="c-input" id="askIn" maxlength="500" autocorrect="on" enterkeyhint="send"><button class="c-btn c-btn--primary c-btn--icon" id="askGo"></button></form>
   </div></section>
 
-<section class="sheet" id="move" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="toGroup" style="margin:0 4px 16px"></h2><form id="mvForm" class="ask"><input id="mvNew" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="pill" data-t="save"></button></form><div id="mvList" style="margin-top:16px"></div></div></section>
+<section class="c-sheet" id="move" data-title="toGroup" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><form id="mvForm" class="c-field-row"><div class="c-field"><label class="c-field__label" for="mvNew" id="mvNewL"></label><input class="c-input" id="mvNew" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"></div><button class="c-btn c-btn--secondary" data-t="save"></button></form>
+    <h3 class="c-section-title" data-t="groups"></h3><div class="c-list" id="mvList"></div></div></section>
 
-<section class="sheet" id="gen" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="gen" style="margin:0 4px 6px"></h2><p class="hint" id="gnFor" style="margin:0 4px 14px"></p>
-    <form id="gnForm"><input id="gnTopic" maxlength="200" autocorrect="off" spellcheck="false" enterkeyhint="go">
-      <div class="seg" id="gnN" style="margin-top:12px"></div><p class="hint" data-t="genHint"></p>
-      <div class="acts"><button class="pill" type="submit" id="gnGo" data-t="genGo"></button></div></form>
-    <p class="status" id="gnSt" role="status"></p>
-    <div id="gnRes" hidden><div id="gnList" style="margin-top:6px"></div><input id="gnGrp" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done">
-      <div class="acts"><button class="pill" type="button" id="gnAdd"></button></div></div>
+<section class="c-sheet" id="gen" data-title="add" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-tabs" id="addTabsGen"></div>
+    <p class="c-hint c-hint--lead" id="gnFor"></p>
+    <form id="gnForm" class="c-stack">
+      <div class="c-field"><label class="c-field__label" for="gnTopic" id="gnTopicL"></label><input class="c-input" id="gnTopic" maxlength="200" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>
+      <div class="c-field"><span class="c-field__label" data-t="count"></span><div class="c-seg" id="gnN"></div><p class="c-hint" data-t="genHint"></p></div>
+      <button class="c-btn c-btn--primary c-btn--block" type="submit" id="gnGo" data-t="genGo"></button></form>
+    <p class="c-status" id="gnSt" role="status"></p>
+    <div id="gnRes" hidden><div class="c-list u-mt-2" id="gnList"></div>
+      <div class="c-field u-mt-5"><label class="c-field__label" for="gnGrp" id="gnGrpL"></label><input class="c-input" id="gnGrp" maxlength="60" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>
+      <div class="c-actions"><button class="c-btn c-btn--primary c-btn--block" type="button" id="gnAdd"></button></div></div>
   </div></section>
 
-<section class="sheet" id="set" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="settings" style="margin:0 4px 16px"></h2><div class="slist" id="sList"></div></div></section>
+<section class="c-sheet" id="set" data-title="settings" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-list c-list--grouped" id="sList"></div></div></section>
 
-<section class="sheet" id="setMe" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="secMe" style="margin:0 4px"></h2>
-    <div class="fld"><span data-t="accent"></span><div class="accents" id="accents"></div></div>
+<section class="c-sheet" id="setMe" data-title="secMe" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body c-stack">
+    <div class="c-field"><span class="c-field__label" data-t="look"></span><div class="c-seg" id="sLook"></div></div>
+    <div class="c-field"><span class="c-field__label" data-t="scheme"></span><div class="c-seg" id="sScheme"></div></div>
+    <div class="c-field"><span class="c-field__label" data-t="accent"></span><div class="c-swatches" id="accents"></div></div>
+    <div class="c-field"><span class="c-field__label" data-t="textSize"></span><div class="c-seg" id="sSize"></div></div>
+    <label class="c-toggle-row" id="hapW" hidden><span data-t="haptic"></span><input class="c-switch" type="checkbox" role="switch" id="sHap"></label>
   </div></section>
 
-<section class="sheet" id="setLang" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="secLang" style="margin:0 4px"></h2>
-    <label class="fld"><span data-t="uiLang"></span><select id="sUi"></select></label>
-    <label class="fld"><span data-t="native"></span><select id="sNat"></select></label>
+<section class="c-sheet" id="setLang" data-title="secLang" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body c-stack">
+    <div class="c-field"><label class="c-field__label" for="sUi" data-t="uiLang"></label><select class="c-input" id="sUi"></select></div>
+    <div class="c-field"><label class="c-field__label" for="sNat" data-t="native"></label><select class="c-input" id="sNat"></select></div>
   </div></section>
 
-<section class="sheet" id="setTr" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="secTr" style="margin:0 4px"></h2>
-    <label class="fld"><span data-t="key"></span><input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <p class="hint" data-t="keyHint"></p>
-    <label class="fld"><span data-t="proxy"></span><input id="sProxy" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev"></label>
-    <p class="hint" data-t="proxyHint"></p>
-    <label class="chk"><span data-t="autoTr"></span><input type="checkbox" id="sAuto"></label>
-    <p class="hint" data-t="autoHint"></p>
-    <div id="delayF"><label class="fld rng"><span><span data-t="delay"></span><b id="delayV"></b></span><input type="range" id="sDelay" min="200" max="3000" step="100"></label>
-    <p class="hint" data-t="delayHint"></p></div>
-    <div class="two" style="margin-top:14px"><button class="pill" id="test" data-t="check"></button></div><p class="status" id="tst" role="status"></p>
+<section class="c-sheet" id="setTr" data-title="secTr" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body c-stack">
+    <div class="c-field"><label class="c-field__label" for="sKey" data-t="key"></label><input class="c-input" id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="c-hint" data-t="keyHint"></p></div>
+    <div class="c-field"><label class="c-field__label" for="sProxy" data-t="proxy"></label><input class="c-input" id="sProxy" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://….workers.dev"><p class="c-hint" data-t="proxyHint"></p></div>
+    <div class="c-field"><label class="c-toggle-row"><span data-t="autoTr"></span><input class="c-switch" type="checkbox" role="switch" id="sAuto"></label><p class="c-hint" data-t="autoHint"></p></div>
+    <div class="c-field" id="delayF"><label class="c-field__label" for="sDelay"><span data-t="delay"></span><b id="delayV"></b></label><input class="c-range" type="range" id="sDelay" min="200" max="3000" step="100"><p class="c-hint" data-t="delayHint"></p></div>
+    <div><div class="c-inline"><button class="c-btn c-btn--secondary" id="test" data-t="check"></button></div><p class="c-status c-status--start" id="tst" role="status"></p></div>
   </div></section>
 
-<section class="sheet" id="setAi" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="ai" style="margin:0 4px"></h2>
-    <label class="fld"><span data-t="aiProv"></span><select id="sAiProv"></select></label>
-    <label class="fld" id="aiUrlF"><span data-t="aiUrl"></span><input id="sAiUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://localhost:11434/v1"></label>
-    <label class="fld"><span data-t="aiKey"></span><input id="sAiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <p class="hint"><span data-t="aiHint"></span> <a id="aiGet" data-t="aiGet" target="_blank" rel="noopener"></a></p>
-    <div class="two" style="margin-top:14px"><button class="pill" id="aiTest" data-t="aiCheck"></button></div><p class="status" id="aiSt" role="status"></p>
-    <h3 class="sub" data-t="aiMods"></h3>
-    <div id="aiMods"></div>
-    <div class="addm"><label class="fld"><span data-t="aiAdd"></span><select id="sAiList" hidden></select><input id="sAiModel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label><button class="pill" type="button" id="aiAddBtn"></button></div>
-    <p class="hint" data-t="aiModsHint"></p>
-    <h3 class="sub" data-t="aiPrompts"></h3>
-    <label class="fld"><span data-t="aiPrompt"></span><textarea id="sAiPrompt" rows="7" autocapitalize="off" spellcheck="false"></textarea></label>
-    <label class="fld"><span data-t="aiUseCards"></span><select id="sUseCards"></select></label>
-    <p class="hint" data-t="aiPromptHint"></p>
-    <label class="fld"><span data-t="aiNoteP"></span><textarea id="sAiNoteP" rows="6" autocapitalize="off" spellcheck="false"></textarea></label>
-    <label class="fld"><span data-t="aiUseNote"></span><select id="sUseNote"></select></label>
-    <p class="hint" data-t="aiNoteHint"></p>
-    <div class="two" style="margin-top:14px"><button class="pill" id="aiReset" data-t="aiReset"></button></div>
+<section class="c-sheet" id="setAi" data-title="ai" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-stack">
+    <div class="c-field"><label class="c-field__label" for="sAiProv" data-t="aiProv"></label><select class="c-input" id="sAiProv"></select></div>
+    <div class="c-field" id="aiUrlF"><label class="c-field__label" for="sAiUrl" data-t="aiUrl"></label><input class="c-input" id="sAiUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="http://localhost:11434/v1"></div>
+    <div class="c-field"><label class="c-field__label" for="sAiKey" data-t="aiKey"></label><input class="c-input" id="sAiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="c-hint"><span data-t="aiHint"></span> <a id="aiGet" data-t="aiGet" target="_blank" rel="noopener"></a></p></div>
+    <div><div class="c-inline"><button class="c-btn c-btn--secondary" id="aiTest" data-t="aiCheck"></button></div><p class="c-status c-status--start" id="aiSt" role="status"></p></div></div>
+    <h3 class="c-section-title" data-t="aiMods"></h3>
+    <div class="c-list" id="aiMods"></div>
+    <div class="c-field-row u-mt-4"><div class="c-field"><label class="c-field__label" for="sAiModel" id="sAiModelL" data-t="aiAdd"></label><select class="c-input" id="sAiList" hidden></select><input class="c-input" id="sAiModel" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div><button class="c-btn c-btn--secondary" type="button" id="aiAddBtn"></button></div>
+    <p class="c-hint" data-t="aiModsHint"></p>
+    <details class="c-disclosure"><summary><span data-t="more"></span><span id="moreIc"></span></summary><div class="c-stack">
+      <h3 class="c-section-title" data-t="aiPrompts"></h3>
+      <div class="c-field"><label class="c-field__label" for="sAiPrompt" data-t="aiPrompt"></label><textarea class="c-input" id="sAiPrompt" rows="7" autocapitalize="off" spellcheck="false"></textarea></div>
+      <div class="c-field"><label class="c-field__label" for="sUseCards" data-t="aiUseCards"></label><select class="c-input" id="sUseCards"></select><p class="c-hint" data-t="aiPromptHint"></p></div>
+      <div class="c-field"><label class="c-field__label" for="sAiNoteP" data-t="aiNoteP"></label><textarea class="c-input" id="sAiNoteP" rows="6" autocapitalize="off" spellcheck="false"></textarea></div>
+      <div class="c-field"><label class="c-field__label" for="sUseNote" data-t="aiUseNote"></label><select class="c-input" id="sUseNote"></select><p class="c-hint" data-t="aiNoteHint"></p></div>
+      <div class="c-inline"><button class="c-btn c-btn--secondary" id="aiReset" data-t="aiReset"></button></div>
+    </div></details>
   </div></section>
 
-<section class="sheet" id="setBak" role="dialog" aria-modal="true" inert><button class="grab" data-x="close"></button>
-  <div class="body"><h2 class="ttl" data-t="backup" style="margin:0 4px"></h2>
-    <div style="margin-top:18px"><div class="two"><button class="pill" id="exp" data-t="exp"></button><button class="pill" id="imp" data-t="imp"></button></div></div>
-    <p class="hint" data-t="backupHint"></p><input type="file" id="file" accept=".json,application/json" hidden>
+<section class="c-sheet" id="setBak" data-title="backup" role="dialog" aria-modal="true" inert>
+  <div class="c-sheet__body"><div class="c-inline"><button class="c-btn c-btn--secondary" id="exp" data-t="exp"></button><button class="c-btn c-btn--secondary" id="imp" data-t="imp"></button></div>
+    <p class="c-hint" data-t="backupHint"></p><input type="file" id="file" accept=".json,application/json" hidden>
   </div></section>
-<div id="toast" role="status" hidden></div>
+<div class="c-toast" id="toast" role="status" hidden></div>
 
 <!-- при каждом обновлении меняйте номер ?v= здесь и VERSION в sw.js -->
-<script src="i18n.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

@@ -71,3 +71,12 @@ const ASK={"ru": ["Спросить ИИ об этом слове", "Ваш во
 for(const l of LANGS)['askAi','askQ','askPh','askGo'].forEach((k,i)=>T[l][k]=ASK[l][i]);
 // пары слов для примера в «Добавить списком»
 const SAMPLE={ru:['кот','дом'],pl:['kot','dom'],en:['cat','house'],de:['Katze','Haus'],es:['gato','casa'],ja:['猫','家']};
+// система дизайна: стиль, схема, размер текста, новые подписи
+const DS={
+ru:["Осталось","Назад","Стиль","Минимализм","Бумага","Тема","Авто","Светлая","Тёмная","Размер текста","Мелкий","Обычный","Крупный","Очень крупный","Вибрация при ответе","Добавить первое слово","Дополнительно","Режим","Направление","Слова","Списком","ИИ","Группы","Количество","Новое слово","Очистить поиск"],
+pl:["Zostało","Wstecz","Styl","Minimalizm","Papier","Motyw","Auto","Jasny","Ciemny","Rozmiar tekstu","Mały","Zwykły","Duży","Bardzo duży","Wibracja przy odpowiedzi","Dodaj pierwsze słowo","Więcej","Tryb","Kierunek","Słowa","Listą","AI","Grupy","Liczba","Nowe słowo","Wyczyść wyszukiwanie"],
+en:["Left","Back","Style","Minimal","Paper","Appearance","Auto","Light","Dark","Text size","Small","Default","Large","Extra large","Vibrate on answer","Add your first word","Advanced","Mode","Direction","Words","List","AI","Groups","Count","New word","Clear search"],
+de:["Übrig","Zurück","Stil","Minimal","Papier","Darstellung","Auto","Hell","Dunkel","Textgröße","Klein","Normal","Groß","Sehr groß","Vibration bei Antwort","Erstes Wort hinzufügen","Erweitert","Modus","Richtung","Wörter","Liste","KI","Gruppen","Anzahl","Neues Wort","Suche leeren"],
+es:["Quedan","Atrás","Estilo","Minimalista","Papel","Apariencia","Auto","Claro","Oscuro","Tamaño del texto","Pequeño","Normal","Grande","Muy grande","Vibrar al responder","Añade tu primera palabra","Avanzado","Modo","Dirección","Palabras","Lista","IA","Grupos","Cantidad","Palabra nueva","Borrar búsqueda"],
+ja:["残り","戻る","スタイル","ミニマル","ペーパー","外観","自動","ライト","ダーク","文字サイズ","小","標準","大","特大","回答時に振動","最初の単語を追加","詳細設定","モード","方向","単語","リスト","AI","グループ","数","新しい単語","検索をクリア"]};
+for(const l of LANGS)'left back look thMinimal thPaper scheme schAuto schLight schDark textSize tsS tsM tsL tsXL haptic addFirst more secMode secDir secWords tabList tabAi groups count newWord clearQ'.split(' ').forEach((k,i)=>T[l][k]=DS[l][i]);

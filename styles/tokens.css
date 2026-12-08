@@ -1,0 +1,83 @@
+/* Порядок слоёв: чем позже слой, тем он сильнее.
+   Тема (theme) идёт после компонентов, поэтому может переопределить и роли, и токены компонента без !important. */
+@layer reset, tokens, base, components, theme, utilities;
+
+/* ---------- шкалы: общие для всех тем ----------
+   Тема может переопределить любую шкалу (например, сделать радиусы острыми),
+   но компоненты берут значения только отсюда и из ролей темы. */
+@layer tokens {
+  :root {
+    /* отступы: шаг 4px */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --page-gutter: var(--space-5);
+    --sheet-padding: var(--space-5);
+
+    /* радиусы; вложенный элемент: inner = outer − padding */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-control: 18px;
+    --radius-lg: 22px;
+    --radius-xl: 28px;
+    --radius-card: 32px;
+    --radius-full: 999px;
+    --radius-button: var(--radius-full);   /* форма кнопок: «пилюля» или прямоугольник */
+
+    /* типографика: размеры в rem, чтобы работал «Размер текста» */
+    --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans", sans-serif;
+    --font-body: var(--font-system);
+    --font-display: var(--font-system);
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --tracking-tight: -.02em;
+    --tracking-normal: 0;
+
+    --text-caption: .8125rem;   --leading-caption: 1.125rem;   /* 13 / 18 */
+    --text-footnote: .9375rem;  --leading-footnote: 1.25rem;   /* 15 / 20 */
+    --text-body: 1.0625rem;     --leading-body: 1.375rem;      /* 17 / 22 */
+    --text-title-3: 1.25rem;    --leading-title-3: 1.5625rem;  /* 20 / 25 */
+    --text-title-2: 1.5rem;     --leading-title-2: 1.8125rem;  /* 24 / 29 */
+    --text-title-1: 2rem;       --leading-title-1: 2.375rem;   /* 32 / 38 */
+    --text-display: clamp(2rem, 10.7vw, 2.75rem);             /* слово на карточке */
+    --text-display-m: clamp(1.5rem, 8vw, 2rem);
+    --text-display-l: var(--text-title-2);
+    --leading-display: 1.12;
+
+    /* размеры элементов управления */
+    --control-sm: 44px;   /* минимальная зона касания */
+    --control-md: 52px;
+    --control-lg: 60px;
+
+    /* иконки */
+    --icon-sm: 18px;
+    --icon-md: 22px;
+    --icon-lg: 24px;
+    --icon-xl: 36px;
+    --icon-stroke: 2;
+
+    /* движение */
+    --dur-fast: 150ms;
+    --dur-base: 250ms;
+    --dur-slow: 380ms;
+    --dur-flip: 450ms;
+    --ease-out: cubic-bezier(.3, .8, .3, 1);
+    --ease-in: cubic-bezier(.4, 0, 1, 1);
+
+    /* фокус */
+    --focus-width: 3px;
+    --focus-offset: 2px;
+
+    /* безопасные зоны iPhone */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}

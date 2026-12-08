@@ -1,0 +1,123 @@
+/* Тема «Бумага»: тёплая бумага, засечки в заголовках, тонкие рамки, лёгкие тени, малые радиусы.
+   Нужна и как самостоятельный стиль, и как проверка системы: она переопределяет только токены. */
+@layer theme {
+  [data-theme="paper"] {
+    color-scheme: light;
+
+    --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Noto Serif", "Hiragino Mincho ProN", serif;
+    --tracking-tight: -.01em;
+
+    --radius-xs: 3px;
+    --radius-sm: 5px;
+    --radius-md: 6px;
+    --radius-control: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+    --radius-card: 16px;
+    --radius-button: var(--radius-control);
+
+    --color-bg: #f4eee2;
+    --color-surface-1: #fffcf5;
+    --color-surface-2: #efe6d4;
+    --color-surface-overlay: #f4eee2;
+    --color-inverse-surface: #2b2520;
+    --color-on-inverse: #fffcf5;
+    --color-on-inverse-accent: #f0b680;
+
+    --color-text: #2b2520;
+    --color-text-secondary: #6b5e50;
+    --color-text-tertiary: #b3a690;
+    --color-icon-secondary: #8c7d6a;
+    --color-border: #d8ccb6;
+    --color-hairline: #e6dcc9;
+    --color-scrim: rgba(43, 37, 32, .45);
+
+    --color-success: #2f6b3a;
+    --color-success-surface: #e3efd9;
+    --color-danger: #a8321e;
+    --color-danger-surface: #f8e1d8;
+    --color-danger-solid: #a8321e;
+    --color-on-danger: #ffffff;
+    --color-warning: #7a5200;
+    --color-warning-surface: #f7ebcc;
+
+    --color-accent: #a8321e;
+    --color-on-accent: #ffffff;
+    --color-accent-text: #a8321e;
+    --color-accent-surface: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface-1));
+    --color-focus: var(--color-accent-text);
+
+    --icon-tile-bg-1: #3e6a8a;
+    --icon-tile-bg-2: #4f7a5a;
+    --icon-tile-bg-3: #7a5a8c;
+    --icon-tile-bg-4: #9a6b1f;
+    --icon-tile-bg-5: #a8321e;
+    --icon-tile-fg: #ffffff;
+
+    --border-width: 1.5px;
+    --border-color-card: #2b2520;
+    --border-color-control: #cbbda4;
+    --shadow-card: 0 2px 0 #2b2520;
+    --shadow-raised: 0 1px 0 rgba(43, 37, 32, .25);
+    --shadow-overlay: 0 10px 30px rgba(43, 37, 32, .28);
+    --color-flag-ring: rgba(43, 37, 32, .35);
+
+    --press-opacity: 1;
+    --press-scale: .97;
+    --state-hover: color-mix(in srgb, currentColor 6%, transparent);
+
+    --seg-selected-bg: var(--color-surface-2);
+    --seg-selected-shadow: inset 0 0 0 var(--border-width) var(--border-color-card);
+
+    --card-word-align: flex-start;
+    --card-front-bg: var(--color-surface-1);
+    --card-front-text: var(--color-text);
+    --card-back-bg: #efe6d4;
+    --card-back-text: #2b2520;
+    --card-back-tool-bg: #e2d6bf;
+    --card-back-secondary: #5e5246;
+  }
+
+  [data-theme="paper"][data-scheme="dark"] {
+    color-scheme: dark;
+    --color-bg: #1b1814;
+    --color-surface-1: #26221d;
+    --color-surface-2: #332e27;
+    --color-surface-overlay: #1b1814;
+    --color-inverse-surface: #f1e9dc;
+    --color-on-inverse: #1b1814;
+    --color-on-inverse-accent: #8a3a14;
+
+    --color-text: #f1e9dc;
+    --color-text-secondary: #b8ab95;
+    --color-text-tertiary: #6e6455;
+    --color-icon-secondary: #948772;
+    --color-border: #4a4237;
+    --color-hairline: #3a342c;
+    --color-scrim: rgba(0, 0, 0, .6);
+
+    --color-success: #8fcf8f;
+    --color-success-surface: #22331f;
+    --color-danger: #f0907a;
+    --color-danger-surface: #3d201a;
+    --color-warning: #e8c172;
+    --color-warning-surface: #3a2e14;
+
+    --border-color-card: #6e6455;
+    --border-color-control: #4a4237;
+    --shadow-card: 0 2px 0 #000000;
+    --shadow-raised: none;
+
+    --seg-selected-bg: var(--color-border);
+    --seg-selected-shadow: none;
+    --card-back-bg: #332e27;
+    --card-back-text: #f1e9dc;
+    --card-back-tool-bg: #433c33;
+    --card-back-secondary: #c9bca6;
+  }
+
+  @media (prefers-contrast: more) {
+    [data-theme="paper"] { --color-text-secondary: #4d4237; --border-color-control: #6b5e50; }
+    [data-theme="paper"][data-scheme="dark"] { --color-text-secondary: #d8cbb4; --border-color-control: #948772; }
+  }
+}

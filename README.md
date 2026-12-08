@@ -24,7 +24,7 @@ Free vocabulary flashcards with spaced repetition. One HTML page: no account, no
 - Hard words, statistics, and undo for the last answer.
 - Add many words at once as a list. Unsaved words are kept as a draft.
 - Automatic translation in both directions with DeepL (optional).
-- Interface in Russian, Polish, English, German, Spanish and Japanese. Light and dark themes.
+- Interface in Russian, Polish, English, German, Spanish and Japanese. Two styles (minimal and paper), light and dark appearance, your own accent color and text size.
 - Works offline. Save and load a backup in settings.
 
 ## Install on iPhone

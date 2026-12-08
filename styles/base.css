@@ -1,0 +1,37 @@
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+  button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+  h1, h2, h3, p { margin: 0; }
+  svg { display: block; }
+  [hidden] { display: none !important; }
+}
+
+@layer base {
+  html { background: var(--color-bg); font-size: var(--root-size, 16px); }
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::placeholder { color: var(--color-text-secondary); opacity: 1; }
+
+  /* единый фокус для всего: кнопок, полей, карточки */
+  :focus { outline: none; }
+  :focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  a { color: var(--color-accent-text); font-weight: var(--weight-semibold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  }
+}

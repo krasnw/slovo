@@ -12,9 +12,34 @@ const AI={gemini:{n:'Google Gemini',u:'https://generativelanguage.googleapis.com
   openai:{n:'OpenAI',u:'https://api.openai.com/v1',m:'',k:'https://platform.openai.com/api-keys'},
   custom:{n:'',u:'',m:''}};
 const AIK='slovo.ai.';
-// акцентный цвет: готовые варианты (на них белый текст читается) и свой
-const ACCENTS=[['blue','#007aff'],['indigo','#5856d6'],['purple','#af52de'],['pink','#ff2d55'],['red','#ff3b30'],['orange','#f57c00'],['green','#28a745'],['teal','#0a9db5'],['graphite','#6e6e73']];
-function applyAccent(){document.documentElement.style.setProperty('--blue',db.accent)}
+
+/* ---------- внешний вид: стиль, схема, акцент, размер текста ---------- */
+const THEMES=['minimal','paper'],SCHEMES=['auto','light','dark'],SIZES=[15,16,17.5,19];
+// готовые акценты подобраны так, чтобы белый текст на них давал контраст от 4.5:1
+const ACCENTS=[['blue','#0070eb'],['indigo','#5856d6'],['purple','#a843db'],['pink','#ea002d'],['red','#ea0c00'],['orange','#b55c00'],['green','#208637'],['teal','#088093'],['graphite','#6e6e73']];
+const OLDACC={'#007aff':'#0070eb','#af52de':'#a843db','#ff2d55':'#ea002d','#ff3b30':'#ea0c00','#f57c00':'#b55c00','#28a745':'#208637','#0a9db5':'#088093'};
+const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255);
+const lum=x=>{const c=rgb(x).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+// k>0 — светлее (к белому), k<0 — темнее (к чёрному)
+const shade=(x,k)=>'#'+rgb(x).map(v=>Math.round((k>0?v+(1-v)*k:v*(1+k))*255).toString(16).padStart(2,'0')).join('');
+// подбираем оттенок, который даёт нужный контраст со всеми фонами
+function reach(x,bgs,min,dir){let c=x;for(let i=1;i<=40&&bgs.some(b=>ratio(c,b)<min);i++)c=shade(x,dir*i*.025);return c}
+const isHex=x=>/^#[0-9a-f]{6}$/i.test(x);
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function applyLook(){
+  const r=document.documentElement,dark=db.scheme==='dark'||db.scheme==='auto'&&mq.matches;
+  r.dataset.theme=db.theme;r.dataset.scheme=dark?'dark':'light';r.style.setProperty('--root-size',SIZES[db.textSize]+'px');
+  const cs=getComputedStyle(r),v=n=>cs.getPropertyValue(n).trim(),bgs=['--color-bg','--color-surface-1','--color-surface-2'].map(v).filter(isHex);
+  const a=db.accent,w=ratio('#ffffff',a),on=w>=4.5||w>=ratio('#000000',a)?'#ffffff':'#000000';
+  r.style.setProperty('--color-accent',a);r.style.setProperty('--color-on-accent',on);
+  r.style.setProperty('--color-accent-text',reach(a,bgs,4.5,dark?1:-1));   // ссылки и иконки: от 4.5:1 на любой поверхности
+  const bg=v('--color-bg');if(isHex(bg))$('themeColor').content=bg;
+}
+mq.addEventListener('change',()=>{if(db.scheme==='auto')applyLook()});
+// длительность из токена движения, в миллисекундах
+const ms=n=>{const v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v.endsWith('ms')?parseFloat(v):parseFloat(v)*1000||0};
+
 function cleanWord(x){
   if(!x||typeof x.w!=='string'||typeof x.tr!=='string'||!LANGS.includes(x.lang))return null;
   const w=x.w.trim().slice(0,300),tr=x.tr.trim().slice(0,300);if(!w||!tr)return null;
@@ -45,7 +70,10 @@ function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2
 function load(){
   let d={};try{d=JSON.parse(localStorage.getItem(DBK))||{}}catch(e){}
   const one=(v,def)=>LANGS.includes(v)?v:def,sys=(navigator.language||'ru').slice(0,2);
-  const o={ui:one(d.ui,one(sys,'ru')),nat:one(d.nat,'ru'),cur:one(d.cur,'pl'),rev:!!d.rev,both:!!d.both,mode:['card','type','gap'].includes(d.mode)?d.mode:'card',stats:cleanStats(d.stats),flt:d.flt&&typeof d.flt==='object'&&!Array.isArray(d.flt)?d.flt:{},proxy:typeof d.proxy==='string'?d.proxy:'',accent:/^#[0-9a-f]{6}$/i.test(d.accent)?d.accent.toLowerCase():ACCENTS[0][1],auto:d.auto!==false,ai:cleanAi(d.ai),delay:Number.isFinite(d.delay)?Math.min(3000,Math.max(200,Math.round(d.delay/100)*100)):700,words:(Array.isArray(d.words)?d.words:[]).map(cleanWord).filter(Boolean)};
+  let acc=isHex(d.accent)?d.accent.toLowerCase():ACCENTS[0][1];acc=OLDACC[acc]||acc;
+  const o={ui:one(d.ui,one(sys,'ru')),nat:one(d.nat,'ru'),cur:one(d.cur,'pl'),rev:!!d.rev,both:!!d.both,mode:['card','type','gap'].includes(d.mode)?d.mode:'card',stats:cleanStats(d.stats),flt:d.flt&&typeof d.flt==='object'&&!Array.isArray(d.flt)?d.flt:{},proxy:typeof d.proxy==='string'?d.proxy:'',accent:acc,
+    theme:THEMES.includes(d.theme)?d.theme:'minimal',scheme:SCHEMES.includes(d.scheme)?d.scheme:'auto',textSize:[0,1,2,3].includes(d.textSize)?d.textSize:1,haptic:d.haptic!==false,
+    auto:d.auto!==false,ai:cleanAi(d.ai),delay:Number.isFinite(d.delay)?Math.min(3000,Math.max(200,Math.round(d.delay/100)*100)):700,words:(Array.isArray(d.words)?d.words:[]).map(cleanWord).filter(Boolean)};
   if(o.cur===o.nat)o.cur=LANGS.find(l=>l!==o.nat);return o;
 }
 let db=load();
@@ -57,33 +85,72 @@ const $=id=>document.getElementById(id);
 function h(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e}
 // «Генерирую» с точками . .. ... вместо статичного многоточия
 function wait(el,key){
-  const d=h('span','dots');el.replaceChildren(key?t(key).replace(/\s*…$/,''):'',d);let n=0;
+  const d=h('span','c-dots');el.replaceChildren(key?t(key).replace(/\s*…$/,''):'',d);let n=0;
   const tick=()=>{if(!d.isConnected)return clearInterval(id);n=n%3+1;d.textContent='.'.repeat(n)};const id=setInterval(tick,400);tick();
 }
-// у поля два свойства: подпись (label) и пример (placeholder).
-// Подпись лежит внутри пустого поля и уходит на верхнюю границу при фокусе или вводе;
-// пример виден только в пустом поле в фокусе. Для простых полей примера нет.
-function flab(el,text,ph=''){ph=ph||' ';
-  let w=el.parentNode;if(!w.classList.contains('fl')){w=h('div','fl');el.before(w);w.append(el,h('span','flab'))}
-  w.lastChild.textContent=text;el.ariaLabel=text;el.placeholder=ph;
-}
-const P={say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',stat:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',ok:'<path d="m5 12.5 5 5L19 7"/>',flt:'<path d="M4 6h16M7 12h10M10 18h4"/>',lib:'<path d="M4 5a2 2 0 0 1 2-2h4v18H6a2 2 0 0 1-2-2zM10 3h4v18h-4M14.5 4.5l3.6-.9L21 19.5l-4 1"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',paste:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',trn:'<path d="M4 5h9M8.5 3v2M11 5c0 4-3 7-7 8.5M6.5 9c1.2 2 3 3.4 5 4.2M13 21l4-9 4 9M14.4 18h5.2"/>',spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',box:'<path d="M3 5h18v4H3zM5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',chev:'<path d="m9 6 6 6-6 6"/>',ask:'<path d="M9 9a3 3 0 1 1 4.2 2.75c-.75.33-1.2 1.07-1.2 1.9V15M12 18.5v.01"/>',send:'<path d="M12 19V5M6 11l6-6 6 6"/>',brush:'<path d="M14.5 4.5l5 5L11 18l-5-5zM6 13l-1.5 1.5C3 16 3.5 19 2.5 20.5 5 21 8 20.5 9.5 19L11 18"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',del:'<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11 9l6 6M17 9l-6 6"/>'};
+// у поля подпись над ним (label for) и пример внутри (placeholder); если подписи нет — aria-label
+function lbl(id,text,ph=''){const l=document.querySelector(`label[for="${id}"]`);if(l)l.textContent=text;else $(id).ariaLabel=text;$(id).placeholder=ph}
+const P={say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',undo:'<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',stat:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',ok:'<path d="m5 12.5 5 5L19 7"/>',flt:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+  lib:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".6"/><circle cx="4" cy="12" r=".6"/><circle cx="4" cy="18" r=".6"/>',
+  gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  paste:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',trn:'<path d="M4 5h9M8.5 3v2M11 5c0 4-3 7-7 8.5M6.5 9c1.2 2 3 3.4 5 4.2M13 21l4-9 4 9M14.4 18h5.2"/>',spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',box:'<path d="M3 5h18v4H3zM5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="m15 5-7 7 7 7"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',ask:'<path d="M9 9a3 3 0 1 1 4.2 2.75c-.75.33-1.2 1.07-1.2 1.9V15M12 18.5v.01"/>',send:'<path d="M12 19V5M6 11l6-6 6 6"/>',brush:'<path d="M14.5 4.5l5 5L11 18l-5-5zM6 13l-1.5 1.5C3 16 3.5 19 2.5 20.5 5 21 8 20.5 9.5 19L11 18"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',del:'<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11 9l6 6M17 9l-6 6"/>'};
 function svg(s){const d=document.createElement('div');d.innerHTML=s;return d.firstChild}
-const ic=n=>svg(`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`);
+const ic=(n,cls='')=>svg(`<svg class="c-icon${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`);
 const hb=(...c)=>c.map((x,i)=>`<rect y="${i*30/c.length}" width="30" height="${30/c.length+.1}" fill="${x}"/>`).join('');
 const FL={ru:hb('#fff','#1c57a7','#d52b1e'),pl:hb('#fff','#dc143c'),de:hb('#111','#dd0000','#ffce00'),es:'<path fill="#c60b1e" d="M0 0h30v30H0z"/><path fill="#ffc400" d="M0 7.5h30v15H0z"/>',ja:'<path fill="#fff" d="M0 0h30v30H0z"/><circle cx="15" cy="15" r="7" fill="#bc002d"/>',
 en:hb(...Array.from({length:9},(_,i)=>i%2?'#fff':'#c8102e'))+'<path fill="#0a3161" d="M0 0h16v16.67H0z"/>'+[[9,3.5],[13,3.5],[6,7],[11,7],[4,10.5],[8.5,10.5],[13,10.5],[6,14],[11,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.1" fill="#fff"/>`).join('')};
-const flag=l=>svg(`<svg class="flag" viewBox="0 0 30 30" aria-hidden="true">${FL[l]}</svg>`);
-let tt;function toast(m,act,fn){const b=$('toast');b.replaceChildren(h('span','',m));if(act){const x=h('button','',act);x.onclick=()=>{b.hidden=true;fn()};b.append(x)}b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,act?6000:3500)}
+const flag=l=>svg(`<svg class="c-flag" viewBox="0 0 30 30" aria-hidden="true">${FL[l]}</svg>`);
+const code=l=>l.toUpperCase();
+let tt;function toast(m,act,fn){const b=$('toast');b.replaceChildren(h('span','',m));if(act){const x=h('button','c-btn c-btn--tertiary c-btn--sm',act);x.onclick=()=>{b.hidden=true;fn()};b.append(x)}b.hidden=false;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,act?6000:3500)}
 
-/* ---------- шторки ---------- */
+/* ---------- строительные блоки интерфейса ---------- */
+// строка списка: lead · заголовок с подписью · trail
+function row({tag='button',lead,title,sub,subCls='',trail,cls=''}={}){
+  const m=h('span','c-row__main',title);if(sub)m.append(h('small','c-row__sub'+(subCls?' '+subCls:''),sub));
+  const r=h(tag,'c-row'+(cls?' '+cls:''),...(lead?[lead]:[]),m,...(trail?[trail]:[]));if(tag==='button')r.type='button';return r;
+}
+const chev=()=>ic('chev','c-row__chev'),check=()=>ic('ok','c-row__check');
+const tick=on=>h('i','c-check'+(on?' is-on':''),...(on?[ic('ok')]:[]));
+const tile=(name,n)=>h('i','c-row__tile c-row__tile--'+n,ic(name));
+// сегменты: одиночный выбор; items — [значение, подпись, aria-label]
+function seg(el,items,cur,pick){
+  el.setAttribute('role','group');
+  el.replaceChildren(...items.map(([v,label,aria])=>{const b=h('button','c-seg__item',label);b.type='button';if(aria)b.ariaLabel=aria;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{if(v!==cur)pick(v)};return b}));
+}
+function ibtn(name,label,fn){
+  const b=h('button','c-btn c-btn--icon',ic(name));b.type='button';b.ariaLabel=t(label);
+  b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();fn()};return b;
+}
+
+/* ---------- листы ---------- */
 const stack=[];
-function syncInert(){const top=stack[stack.length-1];$('main').inert=!!top;document.querySelectorAll('.sheet').forEach(s=>s.inert=s.id!==top);document.body.classList.toggle('sheeted',!!top)}
+// у каждого листа одна шапка: «Назад» (если под ним есть другой лист), заголовок, подпись, «Закрыть»
+document.querySelectorAll('.c-sheet').forEach(s=>{
+  const g=h('button','c-sheet__grab');g.type='button';g.tabIndex=-1;
+  const back=h('button','c-btn c-btn--tertiary c-btn--sm c-sheet__back',ic('back'),h('span'));back.type='button';back.hidden=true;back.onclick=()=>closeS();
+  const ti=h('h2','c-sheet__title'),su=h('p','c-sheet__subtitle');ti.id=s.id+'T';su.id=s.id+'Sub';su.hidden=true;
+  const cl=h('button','c-btn c-btn--icon c-sheet__close',ic('close'));cl.type='button';cl.onclick=closeAll;
+  s.prepend(g,h('header','c-sheet__header',back,h('div','c-sheet__heading',ti,su),cl));s.setAttribute('aria-labelledby',ti.id);
+});
+const sheetTitle=(id,text)=>{$(id+'T').textContent=text};
+const sheetSub=(id,text)=>{const e=$(id+'Sub');e.textContent=text||'';e.hidden=!text};
+function syncInert(){const top=stack[stack.length-1];$('main').inert=!!top;document.querySelectorAll('.c-sheet').forEach(s=>s.inert=s.id!==top);document.body.classList.toggle('sheeted',!!top)}
 let opener=[],openedAt=0;
-function openS(id){if(stack.includes(id))return;openedAt=Date.now();opener.push(document.activeElement);stack.push(id);const s=$(id);s.style.zIndex=10+stack.length;s.style.transform='';s.classList.add('on');syncInert()}
-function closeS(){const id=stack.pop();if(!id)return;if(document.activeElement)document.activeElement.blur();const s=$(id);s.style.transform='';s.classList.remove('on');syncInert();const o=opener.pop();if(o&&o.isConnected&&!o.matches('input'))o.focus({preventScroll:true});if(id==='ask1'&&askS.ctl){askS.ctl.abort();askS.ctl=null}if(id==='edit'){cancelTr();if(noteCtl){noteCtl.abort();noteCtl=null}}if(id==='setTr')saveSet();if(id==='setAi')saveAi();if(stack.includes('set'))renderSet();if(id==='gen'&&gen.ctl){gen.ctl.abort();gen.ctl=null}if(id==='lib')sel=null;if(!stack.length)render();if(stack.includes('lib'))renderLib();if(stack.includes('flt'))renderFlt();if(stack.includes('grps'))renderGrps()}
+function openS(id){
+  if(stack.includes(id))return;openedAt=Date.now();opener.push(document.activeElement);stack.push(id);
+  const s=$(id),prev=stack[stack.length-2],hd=s.querySelector('.c-sheet__header'),back=hd.querySelector('.c-sheet__back');
+  back.hidden=!prev;hd.classList.toggle('has-back',!!prev);if(prev){const pt=$(prev+'T').textContent;back.lastChild.textContent=pt;back.ariaLabel=t('back')+': '+pt}
+  s.style.zIndex=10+stack.length;s.style.transform='';s.classList.add('is-open');syncInert();
+}
+function closeS(){const id=stack.pop();if(!id)return;if(document.activeElement)document.activeElement.blur();const s=$(id);s.style.transform='';s.classList.remove('is-open');syncInert();const o=opener.pop();if(o&&o.isConnected&&!o.matches('input'))o.focus({preventScroll:true});if(id==='ask1'&&askS.ctl){askS.ctl.abort();askS.ctl=null}if(id==='edit'){cancelTr();if(noteCtl){noteCtl.abort();noteCtl=null}}if(id==='setTr')saveSet();if(id==='setAi')saveAi();if(stack.includes('set'))renderSet();if(id==='gen'&&gen.ctl){gen.ctl.abort();gen.ctl=null}if(id==='lib')sel=null;if(!stack.length)render();if(stack.includes('lib'))renderLib();if(stack.includes('flt'))renderFlt();if(stack.includes('grps'))renderGrps()}
+function closeAll(){while(stack.length)closeS()}
+// заменить верхний лист другим без анимации (вкладки «Слово · Списком · ИИ»)
+function swapS(fn){
+  const a=$(stack[stack.length-1]);a.style.transition='none';closeS();fn();
+  const b=$(stack[stack.length-1]);b.style.transition='none';b.offsetWidth;requestAnimationFrame(()=>{a.style.transition='';b.style.transition=''});
+}
 $('scrim').onclick=()=>{if(Date.now()-openedAt>500)closeS()};
-document.querySelectorAll('.grab').forEach(g=>{
+document.querySelectorAll('.c-sheet__grab').forEach(g=>{
   const s=g.parentElement;let y0=null,d=0,sup=false;
   g.onclick=()=>{if(!sup)closeS();sup=false};
   g.onpointerdown=e=>{y0=e.clientY;d=0;g.setPointerCapture(e.pointerId);s.style.transition='none'};
@@ -93,13 +160,13 @@ document.querySelectorAll('.grab').forEach(g=>{
 });
 
 // свайп вниз по самой панели: работает, когда её содержимое прокручено до верха
-document.querySelectorAll('.sheet').forEach(s=>{
-  const body=s.querySelector('.body');let on=false,drag=false,x0,y0,d,t0;
+document.querySelectorAll('.c-sheet').forEach(s=>{
+  const body=s.querySelector('.c-sheet__body');let on=false,drag=false,x0,y0,d,t0;
   s.addEventListener('touchstart',e=>{
     const el=e.target,a=document.activeElement;
     if(drag){drag=false;s.style.transition='';s.style.transform=''}
     const selecting=el===a&&el.selectionStart!==el.selectionEnd;
-    on=e.touches.length===1&&!el.closest('.grab')&&body.scrollTop<=0&&!(el.tagName==='TEXTAREA'&&el.scrollTop>0)&&!selecting;
+    on=e.touches.length===1&&!el.closest('.c-sheet__grab')&&body.scrollTop<=0&&!(el.tagName==='TEXTAREA'&&el.scrollTop>0)&&!selecting;
     if(on){x0=e.touches[0].clientX;y0=e.touches[0].clientY;d=0;t0=e.timeStamp}
   },{passive:true});
   s.addEventListener('touchmove',e=>{
@@ -130,8 +197,7 @@ const groups=l=>[...new Set(db.words.filter(x=>x.lang===l).flatMap(x=>x.gs))].so
 const inG=(x,g)=>g===''?!x.gs.length:x.gs.includes(g);   // '' — «Без группы»
 const gsText=x=>x.gs.join(', ');
 const sameG=(l,g)=>groups(l).find(x=>x.toLocaleLowerCase()===g.toLocaleLowerCase())||g;
-// фильтр: undefined — все слова, '' — без группы, строка — группа; если группа опустела, снова все
-// фильтр: список выбранных групп (несколько сразу); пусто — все слова
+// фильтр: список выбранных групп (несколько сразу); пусто — все слова; если группа опустела, снова все
 function fval(){let f=db.flt[db.cur];if(typeof f==='string')f=[f];if(!Array.isArray(f))return undefined;const L=deck();f=f.filter(g=>typeof g==='string'&&L.some(x=>inG(x,g)));return f.length?f:undefined}
 const shown=L=>{const f=fval();return f===undefined?L:L.filter(x=>f.some(g=>inG(x,g)))};
 const fname=f=>f.map(g=>g||t('noGroup')).join(', ');
@@ -163,17 +229,19 @@ function bump(day,lang,n,ok){
   const s=db.stats[day]||(db.stats[day]={}),a=s[lang]||(s[lang]=[0,0]);a[0]=Math.max(0,a[0]+n);a[1]=Math.max(0,a[1]+ok);
   if(!a[0])delete s[lang];if(!Object.keys(s).length)delete db.stats[day];
 }
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function grade(ok){
   if(!cur||busy)return;busy=true;
+  if(db.haptic&&navigator.vibrate)try{navigator.vibrate(ok?8:[6,40,6])}catch(_){}
   const{w,d}=cur,day=dayKey();
   hist.push({id:w.id,d,lang:w.lang,day,ok,old:{due:w.due,step:w.step,rdue:w.rdue,rstep:w.rstep,hard:w.hard},practice:practice&&[...practice]});if(hist.length>20)hist.shift();
   if(practice){const p=practice.shift();if(!ok)practice.push(p)}else schedule(w,d,ok);
   w.hard=ok?Math.max(0,w.hard-1):Math.min(8,w.hard+2);bump(day,w.lang,1,ok?1:0);
   forced=null;answer='';checked='';refocus=db.mode==='type';save();
-  const m=document.querySelector('.mover');
-  const done=()=>{busy=false;render();const n=document.querySelector('.mover');if(n&&n.animate)n.animate([{transform:'scale(.94)',opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'ease-out'})};
-  if(m&&m.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-    m.animate([{transform:m.style.transform||'none',opacity:1},{transform:`translateX(${ok?110:-110}%) rotate(${ok?8:-8}deg)`,opacity:0}],{duration:220,easing:'ease-in',fill:'forwards'});setTimeout(done,220);
+  const m=document.querySelector('.c-card__mover'),dur=ms('--dur-base');
+  const done=()=>{busy=false;render();const n=document.querySelector('.c-card__mover');if(n&&n.animate&&!reduced())n.animate([{transform:'scale(.94)',opacity:0},{transform:'none',opacity:1}],{duration:dur,easing:'ease-out'})};
+  if(m&&m.animate&&!reduced()){
+    m.animate([{transform:m.style.transform||'none',opacity:1},{transform:`translateX(${ok?110:-110}%) rotate(${ok?8:-8}deg)`,opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'});setTimeout(done,dur);
   }else done();
 }
 function undoGrade(){
@@ -215,61 +283,66 @@ function judge(text,w){
   const V=[w.w,w.w.replace(/\s*\(.*?\)/g,''),...w.w.split(/[,;\/]/)].filter(x=>x.trim());
   return V.some(v=>norm(v)===norm(text))?'ok':V.some(v=>fold(v)===fold(text))&&w.lang!=='ja'?'almost':'bad';
 }
-function size(e,s){const n=[...s].reduce((a,c)=>a+(c>'⿿'?1.8:1),0);const long=Math.max(...s.split(/\s+/).map(x=>x.length));if(n>70)e.classList.add('l');else if(n>28||long>13)e.classList.add('m')}
-function ibtn(name,label,fn){
-  const b=h('button','ibtn',ic(name));b.type='button';b.ariaLabel=t(label);
-  b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();fn()};return b;
-}
-function face(cls,txt,lang,{sub,note,say}={}){
-  const a=h('div','t',txt);a.lang=lang;size(a,txt);const top=h('div','tw',a);if(sub)top.append(h('div','fsub',sub));
-  const f=h('div','face '+cls,top),low=h('div','flow');if(note)low.append(h('div','note',note));
-  const foot=h('div','foot'),left=h('div','ibs');
-  if(cls==='f'&&hist.length)left.append(ibtn('undo','undoAns',undoGrade));
+function size(e,s){const n=[...s].reduce((a,c)=>a+(c>'⿿'?1.8:1),0);const long=Math.max(...s.split(/\s+/).map(x=>x.length));if(n>70)e.classList.add('c-card__word--l');else if(n>28||long>13)e.classList.add('c-card__word--m')}
+// сторона карточки; ctx — мелкая строка над словом (на обороте: что было на лицевой стороне)
+function face(side,txt,lang,{sub,note,say,ctx,ctxLang}={}){
+  const a=h('div','c-card__word',txt);a.lang=lang;size(a,txt);const top=h('div','c-card__top');
+  if(ctx){const c=h('div','c-card__context',ctx);c.lang=ctxLang;top.append(c)}
+  top.append(a);if(sub)top.append(h('div','c-card__sub',sub));
+  const f=h('div','c-card__face c-card__face--'+side,top),low=h('div','c-card__bottom');if(note)low.append(h('div','c-card__note',note));
+  const foot=h('div','c-card__foot'),left=h('div','c-card__tools');
+  if(side==='front'&&hist.length)left.append(ibtn('undo','undoAns',undoGrade));
   if(say)left.append(ibtn('say','say',()=>speak(say.w,say.lang)));
   if(say&&aiOn())left.append(ibtn('ask','askAi',()=>openAsk(say)));
   foot.append(left);
-  if(cls==='f'){const n=practice?practice.length:queue().length;foot.append(h('span','left',String(n),h('i')))}
-  if(cls==='f'||say)low.append(foot);f.append(low);return f}
+  if(side==='front'){const n=practice?practice.length:queue().length;foot.append(h('span','c-card__count',t('left')+' ',h('b','',String(n))))}
+  if(side==='front'||say)low.append(foot);f.append(low);return f}
 function render(){
   if(busy)return;
   cur=pick();flipped=false;const st=$('stage'),ask=$('ask');ask.hidden=true;
   if(cur){
     const w=cur.w,k=kind(cur),rev=k==='type'||(db.both?cur.d===1:db.rev);let F,B,ft,bt;
-    if(k==='gap'){ft=gapText(w);bt=w.w;F=face('f',ft,w.lang,{sub:w.tr});B=face('b',w.w,w.lang,{sub:w.tr,note:w.note,say:w})}
-    else if(rev){ft=w.tr;bt=w.w;F=face('f',w.tr,db.nat);B=face('b',w.w,w.lang,{note:w.note,say:w})}
-    else{ft=w.w;bt=w.tr;F=face('f',w.w,w.lang,{say:w});B=face('b',w.tr,db.nat,{note:w.note})}
-    const c=h('div','card',F,B);c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',ft+'. '+t('flipHint'));B.setAttribute('aria-hidden','true');B.inert=true;
-    const m=h('div','mover',c);m.style.perspective='1600px';st.replaceChildren(m);drag(m,c,w.note?bt+'. '+w.note:bt,ft);
+    if(k==='gap'){ft=gapText(w);bt=w.w;F=face('front',ft,w.lang,{sub:w.tr});B=face('back',w.w,w.lang,{sub:w.tr,note:w.note,say:w})}
+    else if(rev){ft=w.tr;bt=w.w;F=face('front',w.tr,db.nat);B=face('back',w.w,w.lang,{note:w.note,say:w,ctx:w.tr,ctxLang:db.nat})}
+    else{ft=w.w;bt=w.tr;F=face('front',w.w,w.lang,{say:w});B=face('back',w.tr,db.nat,{note:w.note,ctx:w.w,ctxLang:w.lang})}
+    const c=h('div','c-card',F,B);c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',ft+'. '+t('flipHint'));B.setAttribute('aria-hidden','true');B.inert=true;
+    const m=h('div','c-card__mover',c);st.replaceChildren(m);drag(m,c,w.note?bt+'. '+w.note:bt,ft);
     if(k==='type'&&!checked){
-      ask.hidden=false;$('ans').value=answer;$('ans').lang=w.lang;flab($('ans'),t('typeHere'));$('ansOk').ariaLabel=t('chk');
+      ask.hidden=false;$('ans').value=answer;$('ans').lang=w.lang;lbl('ans',t('typeHere'),t('typeHere'));$('ansOk').ariaLabel=t('chk');
       if(refocus)$('ans').focus({preventScroll:true});
     }
   }else{
-    const all=shown(deck()),top=h('div'),box=h('div','msg',top),acts=h('div','macts');
-    top.append(h('h1','',t(all.length?'doneT':'emptyT')));
+    const all=shown(deck()),empty=!deck().length,top=h('div'),box=h('div','c-empty',h('div','c-empty__art'),top),acts=h('div','c-empty__actions');
+    top.append(h('h1','c-empty__title',t(all.length?'doneT':'emptyT')));
     if(all.length){
       const next=Math.min(...all.flatMap(x=>dirs().map(d=>dueAt(x,d))));
-      top.append(h('p','',t('doneNext')+': '+new Intl.DateTimeFormat(db.ui,{day:'numeric',month:'long'}).format(next)));
-      const add=(k,L)=>{const b=h('button','pill',t(k));b.onclick=()=>{startPractice(L);render()};acts.append(b)};
+      top.append(h('p','c-empty__text',t('doneNext')+': '+new Intl.DateTimeFormat(db.ui,{day:'numeric',month:'long'}).format(next)));
+      const add=(k,L)=>{const b=h('button','c-btn c-btn--secondary',t(k));b.onclick=()=>{startPractice(L);render()};acts.append(b)};
       const hard=all.filter(isHard);if(hard.length)add('hardW',hard);add('practice',all);
-    }else top.append(h('p','',t('emptyP')));
-    if(hist.length){const u=ibtn('undo','undoAns',undoGrade);acts.prepend(u)}
+    }else{
+      top.append(h('p','c-empty__text',t('emptyP')));
+      if(empty){const b=h('button','c-btn c-btn--primary c-btn--lg',t('addFirst'));b.onclick=()=>openEdit(null);acts.append(b)}
+    }
+    if(hist.length){const u=ibtn('undo','undoAns',undoGrade);u.classList.add('c-btn--secondary','c-btn--lg');acts.prepend(u)}
     box.append(acts);st.replaceChildren(box);
   }
   refocus=false;renderBar();fit();
 }
 function renderBar(){
-  const b=$('bar');b.classList.toggle('grade',flipped);
+  const b=$('bar');b.classList.toggle('c-bar--grade',flipped);
   if(flipped){
-    const n=h('button','pill no',t('again')),y=h('button','pill yes',t(checked==='ok'?'next':checked?'accept':'know'));n.onclick=()=>grade(false);y.onclick=()=>grade(true);
+    const n=h('button','c-btn c-btn--lg c-btn--danger-soft',t('again')),y=h('button','c-btn c-btn--lg c-btn--success-soft',t(checked==='ok'?'next':checked?'accept':'know'));n.onclick=()=>grade(false);y.onclick=()=>grade(true);
     b.replaceChildren(...(checked==='ok'?[y]:[n,y]));return}
-  const l=h('button','round',ic('lib')),a=h('button','pill',t('add')),f=h('button','round',flag(db.cur));
+  const l=h('button','c-btn c-btn--secondary c-btn--icon c-btn--lg',ic('lib')),a=h('button','c-btn c-btn--secondary c-btn--lg',t('add'));
+  const f=h('button','c-btn c-btn--secondary c-btn--lg c-lang-btn',flag(db.cur),h('span','',code(db.cur)));
   l.ariaLabel=t('library');f.ariaLabel=t('dicts')+': '+langName(db.cur);
   l.onclick=()=>{$('q').value='';renderLib();openS('lib')};a.onclick=()=>openEdit(null);f.onclick=openDict;
-  const g=h('button','round',ic('flt')),v=fval();g.classList.toggle('act',v!==undefined||db.mode!=='card'||!!practice);g.ariaLabel=t('study')+': '+(v===undefined?t('allWords'):fname(v));g.onclick=openFlt;b.replaceChildren(l,a,g,f);
+  // у фильтра точка, когда выбрано не «все слова карточками»
+  const g=h('button','c-btn c-btn--secondary c-btn--icon c-btn--lg',ic('flt')),v=fval(),on=v!==undefined||db.mode!=='card'||!!practice;
+  if(on)g.append(h('i','c-btn__dot'));g.ariaLabel=t('study')+': '+(v===undefined?t('allWords'):fname(v));g.onclick=openFlt;b.replaceChildren(l,a,g,f);
 }
 function flip(c,back,front){
-  if(busy)return;flipped=!flipped;c.classList.toggle('flip',flipped);const[F,B]=c.children;
+  if(busy)return;flipped=!flipped;c.classList.toggle('is-flipped',flipped);const[F,B]=c.children;
   F.inert=flipped;B.inert=!flipped;F.setAttribute('aria-hidden',flipped);B.setAttribute('aria-hidden',!flipped);
   c.setAttribute('aria-label',(flipped?back:front)+'. '+t('flipHint'));
   $('ask').hidden=flipped||!cur||kind(cur)!=='type'||!!checked;renderBar();fit();
@@ -277,9 +350,9 @@ function flip(c,back,front){
 $('ans').oninput=()=>answer=$('ans').value;
 $('ansOk').onpointerdown=e=>e.preventDefault();   // не убирать клавиатуру раньше нажатия
 $('ask').onsubmit=e=>{
-  e.preventDefault();const c=document.querySelector('.card');if(!cur||busy||flipped||!c||!$('ans').value.trim())return;
+  e.preventDefault();const c=document.querySelector('.c-card');if(!cur||busy||flipped||!c||!$('ans').value.trim())return;
   const text=$('ans').value.trim();checked=judge(text,cur.w);$('ans').blur();
-  const res=h('div','res '+checked,t({ok:'right',almost:'almost',bad:'wrong'}[checked]));if(checked!=='ok')res.append(h('small','',t('yourAns')+': '+text));
+  const res=h('div','c-result c-result--'+checked,t({ok:'right',almost:'almost',bad:'wrong'}[checked]));if(checked!=='ok')res.append(h('small','',t('yourAns')+': '+text));
   c.lastChild.firstChild.append(res);
   flip(c,cur.w.w,cur.w.tr);$('bar').lastChild.focus({preventScroll:true});
 };
@@ -293,8 +366,9 @@ if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
 $('ans').onfocus=fit;$('ans').onblur=()=>setTimeout(fit,50);
 function drag(m,c,back,front){
   let x0=null,y0=0,dx=0,mode='',t0=0;
-  const no=h('div','stamp no',t('again')),yes=h('div','stamp yes',t('know'));no.ariaHidden=yes.ariaHidden='true';m.append(no,yes);
-  const mark=()=>{yes.style.opacity=Math.max(0,Math.min(1,dx/90));no.style.opacity=Math.max(0,Math.min(1,-dx/90))};
+  // при свайпе карточка окрашивается в цвет ответа
+  const no=h('div','c-swipe-hint c-swipe-hint--no',t('again')),yes=h('div','c-swipe-hint c-swipe-hint--yes',t('know'));no.ariaHidden=yes.ariaHidden='true';m.append(no,yes);
+  const mark=()=>{yes.style.opacity=Math.max(0,Math.min(.94,dx/90));no.style.opacity=Math.max(0,Math.min(.94,-dx/90))};
   c.onpointerdown=e=>{if(busy||e.button||!e.isPrimary)return;x0=e.clientX;y0=e.clientY;dx=0;mode='';t0=performance.now();m.style.transition=''};
   c.onpointermove=e=>{
     if(x0===null||!e.isPrimary)return;const x=e.clientX-x0,y=e.clientY-y0;
@@ -306,7 +380,7 @@ function drag(m,c,back,front){
     if(!cancel&&!mode)return flip(c,back,front);
     const fast=Math.abs(dx)>40&&Math.abs(dx)/(performance.now()-t0)>.5;
     if(!cancel&&mode==='x'&&(Math.abs(dx)>90||fast))return grade(dx>0);
-    dx=0;mark();m.style.transition='transform .25s';m.style.transform='';
+    dx=0;mark();m.style.transition='transform var(--dur-base)';m.style.transform='';
   };
   c.onpointerup=()=>end(false);c.onpointercancel=()=>end(true);
   c.onkeydown=e=>{if(e.target!==c)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();flip(c,back,front)}};
@@ -318,29 +392,32 @@ addEventListener('keydown',e=>{
 
 /* ---------- словарь ---------- */
 function renderLib(){
-  const all=deck();$('libSub').textContent=t('words')+': '+all.length;
-  const s=h('span','',h('small','',t('learning')),langName(db.cur));$('libSel').replaceChildren(flag(db.cur),s);
+  const all=deck();sheetSub('lib',t('words')+': '+all.length);
+  $('libSel').replaceChildren(flag(db.cur),h('span','c-row__main',langName(db.cur),h('small','c-row__sub',t('learning'))),chev());
   const q=$('q').value.trim().toLocaleLowerCase(),L=all.filter(x=>!q||(x.w+' '+x.tr+' '+gsText(x)+' '+x.note).toLocaleLowerCase().includes(q)).sort((a,b)=>b.at-a.at);
-  $('q').hidden=$('selRow').hidden=!all.length;
+  $('qW').hidden=$('selRow').hidden=!all.length;$('qX').hidden=!$('q').value;
   if(sel)for(const id of[...sel])if(!all.some(x=>x.id===id))sel.delete(id);
-  $('selBtn').textContent=t(sel?'cancel':'select');$('selAll').hidden=!sel;$('selBar').hidden=!sel;
-  if(sel){$('selN').textContent=t('picked')+': '+sel.size;$('selGo').disabled=!sel.size;$('selAll').onclick=()=>{const on=L.every(x=>sel.has(x.id));L.forEach(x=>on?sel.delete(x.id):sel.add(x.id));renderLib()}}
-  $('list').replaceChildren(...(L.length?L.map(row):[h('div','none',t(all.length?'nothing':'emptyT'))]));
+  // панель над списком: «Выбрать» или режим выбора «Отмена · Выбрано: N · Выбрать все»
+  $('selCancel').hidden=!sel;$('selN').textContent=sel?t('picked')+': '+sel.size:'';$('selBtn').textContent=t(sel?'selAll':'select');$('selBar').hidden=!sel;
+  if(sel)$('selGo').disabled=!sel.size;
+  $('selBtn').onclick=()=>{if(!sel){sel=new Set();renderLib();return}const on=L.every(x=>sel.has(x.id));L.forEach(x=>on?sel.delete(x.id):sel.add(x.id));renderLib()};
+  $('list').replaceChildren(...(L.length?L.map(wordRow):[h('div','c-empty-line',t(all.length?'nothing':'emptyT'))]));
 }
 let openRow=null,sel=null;
-function row(x){
+function wordRow(x){
+  const sub=x.tr+(x.gs.length?' · '+gsText(x):'');
   if(sel){
-    const on=sel.has(x.id),b=h('button','in',h('span','',x.w,h('small','',x.tr+(x.gs.length?' · '+gsText(x):''))),h('i','tick'+(on?' on':''),...(on?[ic('ok')]:[])));
-    b.setAttribute('aria-pressed',on);b.onclick=()=>{const y=$('lib').querySelector('.body').scrollTop;on?sel.delete(x.id):sel.add(x.id);renderLib();$('lib').querySelector('.body').scrollTop=y};return h('div','row',b);
+    const on=sel.has(x.id),b=row({title:x.w,sub,trail:tick(on)});
+    b.setAttribute('aria-pressed',on);b.onclick=()=>{const bd=$('lib').querySelector('.c-sheet__body'),y=bd.scrollTop;on?sel.delete(x.id):sel.add(x.id);renderLib();bd.scrollTop=y};return b;
   }
-  const w=h('span','',x.w,h('small','',x.tr+(x.gs.length?' · '+gsText(x):''))),i=h('button','in',w),d=h('button','del',ic('del')),r=h('div','row',d,i);
-  d.ariaLabel=t('del');d.onclick=()=>remove(x);
+  const i=row({title:x.w,sub}),d=h('button','c-swipe__action',ic('del')),r=h('div','c-swipe',d,i);
+  d.type='button';d.ariaLabel=t('del');d.onclick=()=>remove(x);
   let x0=null,base=0,dx=0,mv=false;
-  const set=v=>{i.style.transform=v?`translateX(${v}px)`:'';r.classList.toggle('moved',v<0)};
+  const set=v=>{i.style.transform=v?`translateX(${v}px)`:'';r.classList.toggle('is-moved',v<0)};
   const shut=()=>{base=0;set(0)};
   i.onpointerdown=e=>{if(e.button)return;if(openRow&&openRow!==shut)openRow();x0=e.clientX;dx=0;mv=false};
-  i.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(!mv&&Math.abs(dx)>8){mv=true;i.style.transition='none';try{i.setPointerCapture(e.pointerId)}catch(_){}}if(mv)set(Math.max(-90,Math.min(0,base+dx)))};
-  const end=()=>{if(x0===null)return;x0=null;i.style.transition='';if(mv){base=base+dx<-35?-64:0;set(base);openRow=base?shut:null}};
+  i.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(!mv&&Math.abs(dx)>8){mv=true;i.style.transition='none';try{i.setPointerCapture(e.pointerId)}catch(_){}}if(mv)set(Math.max(-96,Math.min(0,base+dx)))};
+  const end=()=>{if(x0===null)return;x0=null;i.style.transition='';if(mv){base=base+dx<-36?-72:0;set(base);openRow=base?shut:null}};
   i.onpointerup=end;i.onpointercancel=end;
   i.onclick=()=>{if(mv){mv=false;return}if(base){shut();return}openEdit(x)};
   return r;
@@ -349,11 +426,11 @@ function remove(x){
   db.words=db.words.filter(y=>y.id!==x.id);dropDraft(x.id);save();renderLib();
   toast(t('deleted'),t('undo'),()=>{if(!db.words.some(y=>y.id===x.id))db.words.push(x);save();renderLib();if(!stack.length)render()});
 }
-$('selBtn').onclick=()=>{sel=sel?null:new Set();renderLib()};
+$('selCancel').onclick=()=>{sel=null;renderLib()};
 $('selGo').onclick=()=>{
-  if(!sel||!sel.size)return;$('mvNew').value='';flab($('mvNew'),t('newGrp'));
+  if(!sel||!sel.size)return;$('mvNew').value='';lbl('mvNew',t('newGrp'));
   const opts=groups(db.cur).map(g=>[g,g]);opts.push(['',t('noGroup')]);
-  $('mvList').replaceChildren(...opts.map(([g,name])=>{const b=h('button','in',h('span','',name));b.onclick=()=>moveTo(g);return h('div','row',b)}));openS('move');
+  $('mvList').replaceChildren(...opts.map(([g,name])=>{const b=row({title:name,trail:chev()});b.onclick=()=>moveTo(g);return b}));openS('move');
 };
 $('mvForm').onsubmit=e=>{e.preventDefault();const g=$('mvNew').value.trim();if(g)moveTo(sameG(db.cur,g))};
 function regroup(ids,fn,msg){   // меняет группы у слов (fn: старый список → новый), с возможностью вернуть
@@ -363,15 +440,15 @@ function regroup(ids,fn,msg){   // меняет группы у слов (fn: с
 }
 function moveTo(g){const ids=new Set(sel);sel=null;regroup(ids,gs=>g?[...gs,g]:[],t(g?'grpAdded':'grpCleared')+': '+ids.size);closeS()}
 $('toStat').onclick=openStat;
-$('q').oninput=renderLib;$('libSel').onclick=openDict;$('toSet').onclick=openSet;
+$('q').oninput=renderLib;$('qX').onclick=()=>{$('q').value='';renderLib();$('q').focus()};$('libSel').onclick=openDict;$('toSet').onclick=openSet;
 
 function openDict(){
   const L=LANGS.filter(l=>l!==db.nat).sort((a,b)=>db.words.filter(x=>x.lang===b).length-db.words.filter(x=>x.lang===a).length);
   $('dl').replaceChildren(...L.map(l=>{
-    const n=db.words.filter(x=>x.lang===l).length,d=dueOf(l).length;
-    const b=h('button','in',flag(l),h('span','',langName(l),h('small','',t('words')+': '+n+(d?' · '+t('toRepeat')+': '+d:''))));
-    if(l===db.cur){b.append('✓');b.setAttribute('aria-current','true')}
-    b.onclick=()=>{if(db.cur!==l){db.cur=l;resetRun();save()}closeS()};return h('div','row',b)}));
+    const n=db.words.filter(x=>x.lang===l).length,d=dueOf(l).length,on=l===db.cur;
+    const b=row({lead:flag(l),title:langName(l),sub:t('words')+': '+n+(d?' · '+t('toRepeat')+': '+d:''),trail:on?check():null});
+    if(on)b.setAttribute('aria-current','true');
+    b.onclick=()=>{if(db.cur!==l){db.cur=l;resetRun();save()}closeS()};return b}));
   openS('dict');
 }
 
@@ -379,32 +456,30 @@ function openFlt(){renderFlt();openS('flt')}
 function renderFlt(){
   const L=deck(),v=fval()||[],G=groups(db.cur).map(g=>[g,g]);
   if(G.length&&L.some(x=>!x.gs.length))G.push(['',t('noGroup')]);
-  $('modes').replaceChildren(...[['card','modeCard'],['type','modeType'],['gap','modeGap']].map(([m,k])=>{
-    const b=h('button','',t(k));b.setAttribute('aria-pressed',db.mode===m);b.onclick=()=>{db.mode=m;answer='';checked='';save();renderFlt()};return b}));
+  seg($('modes'),[['card',t('modeCard')],['type',t('modeType')],['gap',t('modeGap')]],db.mode,m=>{db.mode=m;answer='';checked='';save();renderFlt()});
   $('modeHint').textContent=t({card:'hintCard',type:'hintType',gap:'hintGap'}[db.mode]);
-  // направление: иностранный → родной, родной → иностранный, обе стороны
-  const dir=db.both?'both':db.rev?'rev':'fwd',pair=(a,b)=>[flag(a),h('span','','→'),flag(b)];
-  $('dirs').replaceChildren(...[['fwd',pair(db.cur,db.nat),langName(db.cur)+' → '+langName(db.nat)],['rev',pair(db.nat,db.cur),langName(db.nat)+' → '+langName(db.cur)],['both',[t('dirBoth')],t('dirBoth')]].map(([k,kids,label])=>{
-    const b=h('button','',...kids);b.ariaLabel=label;b.setAttribute('aria-pressed',dir===k);
-    b.onclick=()=>{if(dir===k)return;db.both=k==='both';db.rev=k==='rev';resetRun();save();renderFlt()};return b}));
-  $('dirHint').textContent=db.both?t('bothHint'):db.mode==='type'?t('dirType'):db.mode==='gap'?t('dirGap'):dir==='rev'?langName(db.nat)+' → '+langName(db.cur):langName(db.cur)+' → '+langName(db.nat);
-  const line=(name,M,on,fn,tick)=>{
-    const d=dueItems(M).length,b=h('button','in',h('span','',name,h('small','',t('words')+': '+M.length+(d?' · '+t('toRepeat')+': '+d:''))));
-    if(tick)b.append(h('i','tick'+(on?' on':''),...(on?[ic('ok')]:[])));else if(on)b.append('✓');if(on)b.setAttribute('aria-current','true');if(tick)b.setAttribute('aria-pressed',on);b.onclick=fn;return h('div','row',b)};
+  // направление: иностранный → родной, родной → иностранный, обе стороны; у всех трёх одинаковый вид
+  const dir=db.both?'both':db.rev?'rev':'fwd';
+  seg($('dirs'),[['fwd',code(db.cur)+' → '+code(db.nat),langName(db.cur)+' → '+langName(db.nat)],['rev',code(db.nat)+' → '+code(db.cur),langName(db.nat)+' → '+langName(db.cur)],['both',t('dirBoth')]],dir,
+    k=>{db.both=k==='both';db.rev=k==='rev';resetRun();save();renderFlt()});
+  // подсказка только когда она что-то объясняет, а не повторяет выбранное
+  const dh=db.both?t('bothHint'):db.mode==='type'?t('dirType'):db.mode==='gap'?t('dirGap'):'';$('dirHint').textContent=dh;$('dirHint').hidden=!dh;
+  const stat=M=>{const d=dueItems(M).length;return t('words')+': '+M.length+(d?' · '+t('toRepeat')+': '+d:'')};
+  const line=(name,M,on,fn)=>{const b=row({title:name,sub:stat(M),trail:tick(on)});b.setAttribute('aria-pressed',on);b.onclick=fn;return b};
   // «Все слова» сбрасывает выбор; группы отмечаются галочками, можно несколько сразу
   const rows=[line(t('allWords'),L,!practice&&!v.length,()=>{delete db.flt[db.cur];resetRun();save();closeS()}),
-    ...G.map(([g,name])=>line(name,L.filter(x=>inG(x,g)),!practice&&v.includes(g),()=>{const f=new Set(v);f.has(g)?f.delete(g):f.add(g);if(f.size)db.flt[db.cur]=[...f];else delete db.flt[db.cur];resetRun();save();renderFlt();render()},true))];
+    ...G.map(([g,name])=>line(name,L.filter(x=>inG(x,g)),!practice&&v.includes(g),()=>{const f=new Set(v);f.has(g)?f.delete(g):f.add(g);if(f.size)db.flt[db.cur]=[...f];else delete db.flt[db.cur];resetRun();save();renderFlt();render()}))];
   const hard=shown(L).filter(isHard);
-  const hr=line(t('hardW'),hard,false,()=>{if(!hard.length){toast(t('noHard'));return}startPractice(hard);closeS()});
+  const hr=row({title:t('hardW'),sub:stat(hard),trail:chev()});hr.onclick=()=>{if(!hard.length){toast(t('noHard'));return}startPractice(hard);closeS()};
   $('fl').replaceChildren(...rows,hr);$('toGrps').hidden=!groups(db.cur).length;
 }
 $('toGrps').onclick=()=>{renderGrps();openS('grps')};
 function renderGrps(){
   const G=groups(db.cur);
-  $('gl').replaceChildren(...(G.length?G.map(g=>{const b=h('button','in',h('span','',g,h('small','',t('words')+': '+deck().filter(x=>inG(x,g)).length)));b.onclick=()=>openGrp(g);return h('div','row',b)}):[h('div','none',t('noGrps'))]));
+  $('gl').replaceChildren(...(G.length?G.map(g=>{const b=row({title:g,sub:t('words')+': '+deck().filter(x=>inG(x,g)).length,trail:chev()});b.onclick=()=>openGrp(g);return b}):[h('div','c-empty-line',t('noGrps'))]));
 }
 let grpNow='';
-function openGrp(g){grpNow=g;$('gName').value=g;flab($('gName'),t('grpName'));openS('grp1')}
+function openGrp(g){grpNow=g;$('gName').value=g;lbl('gName',t('grpName'));openS('grp1')}
 const inGrp=g=>new Set(deck().filter(x=>inG(x,g)).map(x=>x.id));
 function fltMap(fn){let f=db.flt[db.cur];if(typeof f==='string')f=[f];if(Array.isArray(f)){const n=cleanGs(f.map(fn).filter(Boolean)).concat(f.includes('')?['']:[]);if(n.length)db.flt[db.cur]=n;else delete db.flt[db.cur]}}
 $('gForm').onsubmit=e=>{
@@ -423,14 +498,21 @@ function openStat(){
   const n=Date.now(),e=new Date();e.setHours(0,0,0,0);e.setDate(e.getDate()+2);
   const tom=L.reduce((c,w)=>c+dirs().filter(d=>dueAt(w,d)>n&&dueAt(w,d)<e.getTime()).length,0);
   const tiles=[['words',L.length],['learned',L.filter(w=>w.step>=4).length],['streak',streak],['today',a[0]],['acc',wn?Math.round(wok/wn*100)+'%':'—'],['toRepeat',dueItems(L).length],['tomorrow',tom],['hardW',L.filter(isHard).length]];
-  $('tiles').replaceChildren(...tiles.map(([k,v])=>h('div','tile',h('b','',String(v)),h('span','',t(k)))));
-  $('statLang').textContent=langName(db.cur);openS('stat');
+  $('tiles').replaceChildren(...tiles.map(([k,v])=>h('div','c-stat',h('b','',String(v)),h('span','',t(k)))));
+  sheetSub('stat',langName(db.cur));openS('stat');
+}
+
+/* ---------- три способа добавить: одно слово, списком, с ИИ ---------- */
+function addTabs(el,curId){
+  const T3=[['edit','word',()=>openEdit(null)],['bulk','tabList',openBulk],['gen','tabAi',openGen]];
+  const s=h('div','c-seg');seg(s,T3.map(([id,k])=>[id,t(k)]),curId,id=>swapS(T3.find(x=>x[0]===id)[2]));$(el).replaceChildren(s);
 }
 
 /* ---------- добавление списком ---------- */
 function openBulk(){
-  $('bText').value=drafts['bulk:'+db.cur]&&drafts['bulk:'+db.cur].w||'';flab($('bText'),t('bulkL'),[0,1].map(i=>SAMPLE[db.cur][i]+' — '+SAMPLE[db.nat][i]).join('\n'));
-  $('bGrp').value=(fval()||[]).filter(Boolean)[0]||'';flab($('bGrp'),t('group'));$('bSt').textContent='';openS('bulk');
+  addTabs('addTabsBulk','bulk');
+  $('bText').value=drafts['bulk:'+db.cur]&&drafts['bulk:'+db.cur].w||'';lbl('bText',t('bulkL'),[0,1].map(i=>SAMPLE[db.cur][i]+' — '+SAMPLE[db.nat][i]).join('\n'));
+  $('bGrp').value=(fval()||[]).filter(Boolean)[0]||'';lbl('bGrp',t('group'));$('bSt').textContent='';openS('bulk');
 }
 $('bText').oninput=()=>setDraft('bulk:'+db.cur,$('bText').value.trim()?{w:$('bText').value}:null);
 $('bForm').onsubmit=e=>{
@@ -478,18 +560,17 @@ function parseCards(txt){
   return v.map(c=>c&&{w:str(c.w??c.word,300),tr:str(c.tr??c.translation,300),note:str(c.note??c.example,1000)}).filter(c=>c&&c.w&&c.tr);
 }
 let gen={ctl:null,cards:[],pick:new Set()};
+function genCount(){seg($('gnN'),[10,20,30].map(n=>[n,String(n)]),db.ai.n,n=>{db.ai.n=n;save();genCount()})}
 function openGen(){
-  gen.ctl&&gen.ctl.abort();gen={ctl:null,cards:[],pick:new Set()};
+  gen.ctl&&gen.ctl.abort();gen={ctl:null,cards:[],pick:new Set()};addTabs('addTabsGen','gen');
   const e=aiPick('cards');$('gnFor').textContent=langName(db.cur)+(e?' · '+pname(e.p)+' · '+e.m:'');
-  flab($('gnTopic'),t('topic'),t('topicPh'));flab($('gnGrp'),t('group'));
-  $('gnN').replaceChildren(...[10,20,30].map(n=>{const b=h('button','',String(n));b.type='button';b.setAttribute('aria-pressed',db.ai.n===n);b.onclick=()=>{db.ai.n=n;save();$('gnN').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};return b}));
+  lbl('gnTopic',t('topic'),t('topicPh'));lbl('gnGrp',t('group'));genCount();
   $('gnRes').hidden=true;$('gnSt').textContent=aiOn('cards')?'':t('aiNoKey');$('gnGo').disabled=false;openS('gen');
 }
 function renderGen(){
-  const have=new Set(deck().map(x=>x.w.toLocaleLowerCase()));
   $('gnList').replaceChildren(...gen.cards.map((c,i)=>{
-    const on=gen.pick.has(i),b=h('button','in',h('span','',c.w,h('small','',c.tr+(c.note?'\n'+c.note:''))),h('i','tick'+(on?' on':''),...(on?[ic('ok')]:[])));b.type='button';
-    b.onclick=()=>{on?gen.pick.delete(i):gen.pick.add(i);renderGen()};return h('div','row',b);
+    const on=gen.pick.has(i),b=row({title:c.w,sub:c.tr+(c.note?'\n'+c.note:''),subCls:'c-row__sub--multi',trail:tick(on)});b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{on?gen.pick.delete(i):gen.pick.add(i);renderGen()};return b;
   }));
   $('gnAdd').textContent=t('addSel')+' · '+gen.pick.size;$('gnAdd').disabled=!gen.pick.size;
 }
@@ -518,7 +599,6 @@ $('gnAdd').onclick=()=>{
   const old=db.words;db.words=old.concat(add);if(!save()){db.words=old;return}
   closeS();toast(t('added')+': '+add.length);
 };
-$('toGen').onclick=()=>{closeS();openGen()};
 
 /* ---------- ИИ: описание к слову ---------- */
 let noteCtl=null;
@@ -548,6 +628,7 @@ $('noteAi').onclick=async()=>{
 const aiList={};
 function showModel(){
   const ids=aiList[db.ai.prov],list=$('sAiList'),inp=$('sAiModel'),sel=!!ids&&!inp.dataset.manual;list.hidden=!sel;inp.hidden=sel;$('aiAddBtn').hidden=sel;
+  $('sAiModelL').htmlFor=sel?'sAiList':'sAiModel';
   if(sel){const have=new Set(db.ai.saved.filter(e=>e.p===db.ai.prov).map(e=>e.m));
     list.replaceChildren(new Option(t('aiPickM'),''),...ids.filter(x=>!have.has(x)).map(x=>new Option(x,x)),new Option(t('aiOther'),'\u0000'));list.value=''}
 }
@@ -562,12 +643,12 @@ async function loadModels(quiet){
 function renderMods(){
   const S=db.ai.saved;
   $('aiMods').replaceChildren(...(S.length?S.map(e=>{
-    const k=mkey(e),on=k===db.ai.act,b=h('button','in',h('i','tick'+(on?' on':''),...(on?[ic('ok')]:[])),h('span','',e.m,h('small','',pname(e.p)+(aiReady(e)?'':' · '+t('notSet')))));
+    const k=mkey(e),on=k===db.ai.act,b=h('button','c-row__hit',tick(on),h('span','c-row__main',e.m,h('small','c-row__sub',pname(e.p)+(aiReady(e)?'':' · '+t('notSet')))));
     b.type='button';b.setAttribute('aria-pressed',on);b.onclick=()=>{db.ai.act=k;save();renderMods()};
-    const d=h('button','x',ic('close'));d.type='button';d.ariaLabel=t('aiDel')+': '+e.m;
+    const d=h('button','c-btn c-btn--icon c-row__x',ic('close'));d.type='button';d.ariaLabel=t('aiDel')+': '+e.m;
     d.onclick=()=>{const old=JSON.parse(JSON.stringify(db.ai));db.ai.saved=S.filter(x=>x!==e);db.ai=cleanAi(db.ai);save();renderMods();showModel();
       toast(t('aiDel')+': '+e.m,t('undo'),()=>{db.ai=old;save();renderMods();showModel()})};
-    return h('div','mrow',b,d)}):[h('div','none',t('aiNoMods'))]));
+    return h('div','c-row c-row--split',b,d)}):[h('div','c-empty-line',t('aiNoMods'))]));
   // у каждого промпта своя модель или «Активная модель»
   for(const[id,task]of[['sUseCards','cards'],['sUseNote','note']]){
     $(id).replaceChildren(new Option(t('aiUseAct'),''),...S.map(e=>new Option(e.m+' · '+pname(e.p),mkey(e))));$(id).value=db.ai.use[task];
@@ -583,7 +664,7 @@ function showAi(){
   $('sAiProv').replaceChildren(...Object.keys(AI).map(k=>new Option(k==='custom'?t('aiCustom'):AI[k].n+(k==='gemini'?' ★':''),k)));$('sAiProv').value=p;
   $('aiUrlF').hidden=p!=='custom';$('sAiUrl').value=db.ai.url;$('sAiKey').value=aiKey();
   $('aiGet').hidden=!i.k;if(i.k)$('aiGet').href=i.k;
-  $('sAiModel').value='';$('sAiModel').placeholder=i.m||' ';$('aiAddBtn').textContent=t('aiAddBtn');renderMods();showModel();if(aiKey()&&!aiList[p])loadModels(true);
+  $('sAiModel').value='';$('sAiModel').placeholder=i.m||'';$('aiAddBtn').textContent=t('aiAddBtn');renderMods();showModel();if(aiKey()&&!aiList[p])loadModels(true);
   $('sAiPrompt').value=db.ai.prompt||DEFP;$('sAiNoteP').value=db.ai.noteP||DEFN;
 }
 function saveAi(){
@@ -605,8 +686,8 @@ $('aiTest').onclick=()=>{saveAi();delete $('sAiModel').dataset.manual;loadModels
 let askS={w:null,msgs:[],ctl:null};
 function openAsk(w){
   askS.ctl&&askS.ctl.abort();askS={w,msgs:[],ctl:null};
-  $('askW').textContent=w.w;$('askW').lang=w.lang;$('askTr').textContent=w.tr;$('qa').replaceChildren();$('askSt').textContent='';
-  $('askIn').value='';flab($('askIn'),t('askQ'),t('askPh'));$('askGo').ariaLabel=t('askGo');$('askGo').disabled=false;openS('ask1');
+  sheetTitle('ask1',w.w);$('ask1T').lang=w.lang;sheetSub('ask1',w.tr);$('qa').replaceChildren();$('askSt').textContent='';
+  $('askIn').value='';lbl('askIn',t('askQ'),t('askPh'));$('askGo').ariaLabel=t('askGo');$('askGo').disabled=false;openS('ask1');
   $('askIn').focus({preventScroll:true});
 }
 $('askGo').append(ic('send'));
@@ -614,24 +695,34 @@ $('askF').onsubmit=async e=>{
   e.preventDefault();const q=$('askIn').value.trim(),w=askS.w;if(!q||!w||askS.ctl)return;
   const ai=aiPick();if(!aiReady(ai)){$('askSt').textContent=t('aiNoKey');return}
   const L=enName(w.lang),N=enName(db.nat),sys=`You are a friendly ${L} tutor. The learner is a ${N} speaker. They are studying the ${L} word "${w.w}" (${N}: "${w.tr}")${w.note?'. Their note: '+w.note:''}.\nAnswer their questions about this word briefly and clearly in ${N}. Give ${L} examples with ${N} translations where useful. Plain text, no markdown.`;
-  askS.msgs.push({role:'user',content:q});$('qa').append(h('div','q',q));$('askIn').value='';$('askIn').dispatchEvent(new Event('input'));
+  askS.msgs.push({role:'user',content:q});$('qa').append(h('div','c-bubble c-bubble--me',q));$('askIn').value='';$('askIn').dispatchEvent(new Event('input'));
   const c=askS.ctl=new AbortController(),tm=setTimeout(()=>c.abort(),45000);$('askGo').disabled=true;wait($('askSt'),'genning');
   try{
     const j=await aiFetch('/chat/completions',{model:ai.m,messages:[{role:'system',content:sys},...askS.msgs]},c.signal,ai.p);if(c!==askS.ctl)return;
     let v=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(Array.isArray(v))v=v.map(x=>x&&x.text||'').join('');
     v=String(v||'').replace(/```[a-z]*\n?/gi,'').replace(/\*\*|__|^#+\s*/gm,'').replace(/\n{3,}/g,'\n\n').trim();if(!v)throw Error('aiParse');
-    askS.msgs.push({role:'assistant',content:v});$('qa').append(h('div','a',v));$('askSt').textContent='';
+    askS.msgs.push({role:'assistant',content:v});$('qa').append(h('div','c-bubble c-bubble--ai',v));$('askSt').textContent='';
   }catch(e){if(c===askS.ctl){askS.msgs.pop();$('askSt').textContent=aiErr(e)}}
-  finally{clearTimeout(tm);if(c===askS.ctl){askS.ctl=null;$('askGo').disabled=false;const b=$('ask1').querySelector('.body');b.scrollTop=b.scrollHeight}}
+  finally{clearTimeout(tm);if(c===askS.ctl){askS.ctl=null;$('askGo').disabled=false;const b=$('ask1').querySelector('.c-sheet__body');b.scrollTop=b.scrollHeight}}
 };
 
-/* ---------- персональные настройки ---------- */
+/* ---------- персональные настройки: стиль, тема, акцент, размер текста ---------- */
+const accName=()=>{const a=ACCENTS.find(x=>x[1]===db.accent);return a?t('c_'+a[0]):t('c_own')};
+const onColor=c=>{const w=ratio('#ffffff',c);return w>=4.5||w>=ratio('#000000',c)?'#ffffff':'#000000'};
+function renderMe(){
+  seg($('sLook'),THEMES.map(k=>[k,t('th'+k[0].toUpperCase()+k.slice(1))]),db.theme,k=>{db.theme=k;applyLook();save();renderMe()});
+  seg($('sScheme'),[['auto',t('schAuto')],['light',t('schLight')],['dark',t('schDark')]],db.scheme,k=>{db.scheme=k;applyLook();save();renderMe()});
+  seg($('sSize'),[0,1,2,3].map(i=>[i,h('span','c-ts c-ts--'+i,'A'),t(['tsS','tsM','tsL','tsXL'][i])]),db.textSize,i=>{db.textSize=i;applyLook();save();renderMe()});
+  $('hapW').hidden=!navigator.vibrate;$('sHap').checked=db.haptic;
+  renderAccent();
+}
+$('sHap').onchange=e=>{db.haptic=e.target.checked;save()};
 function renderAccent(){
-  const own=!ACCENTS.some(x=>x[1]===db.accent),pick=c=>{db.accent=c;applyAccent();save();renderAccent()};
-  const sw=ACCENTS.map(([k,c])=>{const b=h('button','sw',...(c===db.accent?[ic('ok')]:[]));b.type='button';b.style.background=c;b.ariaLabel=t('c_'+k);b.setAttribute('aria-pressed',c===db.accent);b.onclick=()=>pick(c);return b});
+  const own=!ACCENTS.some(x=>x[1]===db.accent),pick=c=>{db.accent=c;applyLook();save();renderAccent()};
+  const sw=ACCENTS.map(([k,c])=>{const b=h('button','c-swatch',...(c===db.accent?[ic('ok')]:[]));b.type='button';b.style.setProperty('--swatch',c);b.style.setProperty('--swatch-on',onColor(c));b.ariaLabel=t('c_'+k);b.setAttribute('aria-pressed',c===db.accent);b.onclick=()=>pick(c);return b});
   // свой цвет: системный выбор цвета под радужной кнопкой
-  const inp=h('input');inp.type='color';inp.value=db.accent;inp.ariaLabel=t('c_own');inp.oninput=()=>{db.accent=inp.value.toLowerCase();applyAccent()};inp.onchange=()=>{save();renderAccent()};
-  const o=h('label','sw own',inp,...(own?[ic('ok')]:[]));if(own)o.style.background=db.accent;o.setAttribute('aria-pressed',own);
+  const inp=h('input');inp.type='color';inp.value=db.accent;inp.ariaLabel=t('c_own');inp.oninput=()=>{db.accent=inp.value.toLowerCase();applyLook()};inp.onchange=()=>{save();renderAccent()};
+  const o=h('label','c-swatch c-swatch--own'+(own?' is-on':''),inp,...(own?[ic('ok')]:[]));if(own){o.style.setProperty('--swatch',db.accent);o.style.setProperty('--swatch-on',onColor(db.accent))}o.setAttribute('aria-pressed',own);
   $('accents').replaceChildren(...sw,o);
 }
 
@@ -650,9 +741,9 @@ function keepDraft(){
 function fill(v){for(const k of['w','tr','note','grp'])$(k).value=typeof v[k]==='string'?v[k]:'';egs=cleanGs(Array.isArray(v.gs)?v.gs:[v.grp]);if(!Array.isArray(v.gs))$('grp').value='';chips();if(typeof noteBtn==='function'){noteBtn();growNote()}}
 function chips(){
   const l=editing?editing.lang:db.cur;
-  // все группы словаря + новые, введённые здесь; нажатие включает и выключает группу у слова
+  // сначала существующие группы словаря (и новые, введённые здесь); нажатие включает и выключает группу у слова
   const all=cleanGs([...groups(l),...egs]);
-  $('chips').replaceChildren(...all.map(g=>{const on=egs.includes(g),b=h('button','',g);b.type='button';b.setAttribute('aria-pressed',on);b.onclick=()=>{egs=on?egs.filter(x=>x!==g):cleanGs([...egs,g]);chips();keepDraft()};return b}));
+  $('chips').replaceChildren(...all.map(g=>{const on=egs.includes(g),b=h('button','c-chip',...(on?[ic('ok')]:[]),g);b.type='button';b.setAttribute('aria-pressed',on);b.onclick=()=>{egs=on?egs.filter(x=>x!==g):cleanGs([...egs,g]);chips();keepDraft()};return b}));
 }
 
 /* ---------- добавление и перевод ---------- */
@@ -660,10 +751,11 @@ let editing=null,auto={w:false,tr:false},timer=null,ctl=null;
 function openEdit(x){
   editing=x;auto={w:false,tr:false};const l=x?x.lang:db.cur;
   const dr=drafts[dkey()];
-  fill(dr||baseOf(x));$('clr').hidden=!dr;$('toBulk').hidden=!!x;$('toGen').hidden=!!x;requestAnimationFrame(growNote);$('noteAi').ariaLabel=t('genNote');noteBusy(false);if(dr&&dr.auto)auto={w:!!dr.auto.w,tr:!!dr.auto.tr};
-  $('w').placeholder=t('word');$('tr').placeholder=t('trans');$('w').lang=l;$('tr').lang=db.nat;
-  document.querySelectorAll('.paste').forEach(b=>b.ariaLabel=t('paste'));$('wl').textContent=langName(l);$('trl').textContent=langName(db.nat);$('st').textContent=dr?t('draft'):'';$('del').hidden=!x;
-  flab($('note'),t('note'));flab($('grp'),t('newGrp'));chips();$('trBtn').hidden=db.auto;
+  sheetTitle('edit',t(x?'word':'add'));$('addTabsEdit').hidden=!!x;if(!x)addTabs('addTabsEdit','edit');
+  fill(dr||baseOf(x));$('clr').hidden=!dr;requestAnimationFrame(growNote);$('noteAi').ariaLabel=t('genNote');noteBusy(false);if(dr&&dr.auto)auto={w:!!dr.auto.w,tr:!!dr.auto.tr};
+  lbl('w',langName(l),t('word'));lbl('tr',langName(db.nat),t('trans'));$('w').lang=l;$('tr').lang=db.nat;
+  document.querySelectorAll('.paste').forEach(b=>b.ariaLabel=t('paste'));$('st').textContent=dr?t('draft'):'';$('delW').hidden=!x;
+  lbl('note',t('note'));lbl('grp',t('newGrp'),t('newGrp'));chips();$('trBtn').hidden=db.auto;
   openS('edit');if(!x)$('w').focus({preventScroll:true});
   if(dr&&!$('tr').value.trim()&&$('w').value.trim())typed('w','tr');else if(dr&&!$('w').value.trim()&&$('tr').value.trim())typed('tr','w');
   // фокус прямо в обработчике касания, иначе iOS не покажет клавиатуру
@@ -694,9 +786,9 @@ $('trBtn').onclick=()=>{
   const w=$('w').value.trim(),tr=$('tr').value.trim();
   if(w&&!auto.w)runTr('w','tr',w);else if(tr)runTr('tr','w',tr);else if(w)runTr('w','tr',w);else $('st').textContent=t('needBoth');
 };
-// вставка из буфера: кнопка видна, пока поле в фокусе
+// вставка из буфера: постоянная кнопка внутри поля
 document.querySelectorAll('.paste').forEach(b=>{
-  b.append(ic('paste'));if(!navigator.clipboard||!navigator.clipboard.readText)b.remove();
+  b.append(ic('paste'));if(!navigator.clipboard||!navigator.clipboard.readText){b.parentElement.classList.add('is-bare');b.remove();return}
   b.onpointerdown=e=>e.preventDefault();                 // не забираем фокус, клавиатура остаётся
   b.onclick=async()=>{
     const f=$(b.dataset.f);let v;try{v=(await navigator.clipboard.readText()).replace(/\s+/g,' ').trim().slice(0,300)}catch(e){$('st').textContent=t('noPaste');return}
@@ -711,7 +803,6 @@ $('grp').onkeydown=e=>{if((e.key==='Enter'||e.key===',')&&!e.isComposing&&$('grp
 $('grp').oninput=()=>{if($('grp').value.includes(','))addGrp()};
 $('form').addEventListener('input',keepDraft);
 $('clr').onclick=()=>{cancelTr();auto={w:false,tr:false};fill(baseOf(editing));dropDraft(dkey());$('clr').hidden=true;$('st').textContent=''};
-$('toBulk').onclick=()=>{closeS();openBulk()};
 $('w').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!$('tr').value.trim()){e.preventDefault();$('tr').focus()}};
 $('form').onsubmit=e=>{
   e.preventDefault();addGrp();const w=$('w').value.trim(),tr=$('tr').value.trim(),l=editing?editing.lang:db.cur,note=$('note').value.trim(),gs=cleanGs(egs);
@@ -726,29 +817,32 @@ $('del').onclick=()=>{const x=editing;closeS();remove(x)};
 /* ---------- настройки ---------- */
 function texts(){
   document.documentElement.lang=db.ui;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
-  flab($('q'),t('search'));$('toSet').ariaLabel=t('settings');$('toStat').ariaLabel=t('stats');document.querySelectorAll('.grab').forEach(g=>g.ariaLabel=t('close'));
-  for(const[id,k]of[['lib','library'],['edit','word'],['dict','dicts'],['flt','study'],['stat','stats'],['bulk','bulk'],['gen','gen'],['grps','mng'],['grp1','group'],['move','toGroup'],['set','settings'],['ask1','askAi'],['setMe','secMe'],['setLang','secLang'],['setTr','secTr'],['setAi','ai'],['setBak','backup']])$(id).ariaLabel=t(k);
+  document.querySelectorAll('.c-sheet[data-title]').forEach(s=>{if(s.dataset.title)sheetTitle(s.id,t(s.dataset.title))});
+  lbl('q',t('search'),t('search'));$('qX').ariaLabel=t('clearQ');
+  $('toStat').replaceChildren(tile('stat',1),h('span','c-row__main',t('stats')),chev());
+  $('toSet').replaceChildren(tile('gear',3),h('span','c-row__main',t('settings')),chev());
+  document.querySelectorAll('.c-sheet__grab,.c-sheet__close').forEach(g=>g.ariaLabel=t('close'));
   $('sUi').replaceChildren(...LANGS.map(l=>new Option(langName(l,l),l)));$('sUi').value=db.ui;
   $('sNat').replaceChildren(...LANGS.map(l=>new Option(langName(l),l)));$('sNat').value=db.nat;
 }
 function showDelay(){$('delayV').textContent=new Intl.NumberFormat(db.ui,{style:'unit',unit:'second',unitDisplay:'short',maximumFractionDigits:1}).format(db.delay/1000);$('delayF').hidden=!db.auto}
-// настройки: список разделов, каждый открывается своей шторкой поверх
-const SECS=[['setMe','secMe','brush','c5'],['setLang','secLang','globe','c1'],['setTr','secTr','trn','c2'],['setAi','ai','spark','c3'],['setBak','backup','box','c4']];
+// настройки: список разделов, каждый открывается своим листом поверх (с кнопкой «Назад»)
+const SECS=[['setMe','secMe','brush',5],['setLang','secLang','globe',1],['setTr','secTr','trn',2],['setAi','ai','spark',3],['setBak','backup','box',4]];
 function secSub(id){
-  if(id==='setMe'){const a=ACCENTS.find(x=>x[1]===db.accent);return t('accent')+': '+(a?t('c_'+a[0]):t('c_own'))}
-  if(id==='setLang')return langName(db.ui,db.ui)+' · '+t('native')+': '+langName(db.nat);
+  if(id==='setMe')return t('th'+db.theme[0].toUpperCase()+db.theme.slice(1))+' · '+accName();
+  if(id==='setLang')return t('native')+': '+langName(db.nat);
   if(id==='setTr')return getKey()&&db.proxy?(db.auto?t('autoOn')+' · '+$('delayV').textContent:t('byBtn')):t('notSet');
   if(id==='setAi'){const e=aiPick();return aiReady(e)?pname(e.p)+' · '+e.m:t('notSet')}
   return t('exp')+' · '+t('imp');
 }
 function renderSet(){
   showDelay();
-  $('sList').replaceChildren(...SECS.map(([id,k,icon,c])=>{const b=h('button','srow',h('i','sic '+c,ic(icon)),h('span','',t(k),h('small','',secSub(id))),ic('chev'));b.type='button';b.onclick=()=>openSec(id);return b}));
+  $('sList').replaceChildren(...SECS.map(([id,k,icon,n])=>{const b=row({lead:tile(icon,n),title:t(k),sub:secSub(id),subCls:'c-row__sub--clip',trail:chev()});b.onclick=()=>openSec(id);return b}));
 }
 function openSec(id){
   if(id==='setTr'){$('sKey').value=getKey();$('sProxy').value=db.proxy;$('sAuto').checked=db.auto;$('sDelay').value=db.delay;showDelay();$('tst').textContent=''}
   if(id==='setAi'){showAi();$('aiSt').textContent=''}
-  if(id==='setMe')renderAccent();
+  if(id==='setMe')renderMe();
   openS(id);
 }
 function openSet(){texts();renderSet();openS('set')}
@@ -783,13 +877,8 @@ $('file').onchange=async e=>{
 };
 
 /* ---------- запуск ---------- */
-// поля настроек: подпись над полем превращаем в подпись на границе, как у остальных полей
-document.querySelectorAll('label.fld:not(.rng)').forEach(l=>{
-  const sp=l.querySelector(':scope>span[data-t]'),ctl=[...l.children].filter(e=>e.matches('input,select,textarea'));if(!sp||!ctl.length)return;
-  const w=h('div','fl');ctl[0].before(w);w.append(...ctl,sp);sp.className='flab';
-  for(const c of ctl)if(c.matches('input,textarea')&&!c.placeholder)c.placeholder=' ';
-});
-$('libIc').append(ic('lib'));$('toSet').append(ic('gear'));$('toStat').append(ic('stat'));$('ansOk').append(ic('ok'));applyAccent();texts();render();
-addEventListener('storage',e=>{if(e.key===DBK){db=load();applyAccent();resetRun();texts();while(stack.length)closeS();render()}});
+$('qW').prepend(ic('search'));$('qX').append(ic('close'));$('moreIc').replaceWith(ic('chev'));$('ansOk').append(ic('ok'));
+applyLook();texts();render();
+addEventListener('storage',e=>{if(e.key===DBK){db=load();applyLook();resetRun();texts();while(stack.length)closeS();render()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!stack.length&&!flipped&&document.activeElement!==$('ans'))render()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

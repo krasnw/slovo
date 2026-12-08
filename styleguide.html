@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru" data-theme="minimal" data-scheme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slovo — витрина компонентов</title>
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/themes/minimal.css">
+<link rel="stylesheet" href="styles/themes/paper.css">
+<style>
+  /* только раскладка самой витрины */
+  html, body { overflow: auto; height: auto; }
+  .sg { max-width: 720px; margin: 0 auto; padding: var(--space-6) var(--page-gutter) var(--space-10); display: grid; gap: var(--space-4); }
+  .sg-bar { position: sticky; top: 0; z-index: 2; background: var(--color-bg); padding: var(--space-3) 0; display: grid; gap: var(--space-3); border-bottom: 1px solid var(--color-hairline); }
+  .sg-card { height: 340px; position: relative; }
+  .sg-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-2); }
+  .sg-swatch { border-radius: var(--radius-sm); padding: var(--space-3); font-size: var(--text-caption); border: 1px solid var(--color-hairline); }
+  .sg-toast { position: static; margin: 0; }
+  h1.sg-h { font-family: var(--font-display); font-size: var(--text-title-1); line-height: var(--leading-title-1); letter-spacing: var(--tracking-tight); }
+</style>
+</head>
+<body>
+<div class="sg">
+  <h1 class="sg-h">Slovo · витрина</h1>
+  <p class="c-hint">Все компоненты во всех состояниях. Новая тема должна выглядеть цельно здесь при любом стиле, схеме и акценте.</p>
+
+  <div class="sg-bar">
+    <div class="c-seg" id="vTheme"></div>
+    <div class="c-seg" id="vScheme"></div>
+    <div class="c-seg" id="vAccent"></div>
+  </div>
+
+  <h2 class="c-section-title">Цвета ролей</h2>
+  <div class="sg-swatches" id="roles"></div>
+
+  <h2 class="c-section-title">Кнопки</h2>
+  <div class="c-inline">
+    <button class="c-btn c-btn--primary">Основная</button>
+    <button class="c-btn c-btn--secondary">Вторичная</button>
+    <button class="c-btn c-btn--tertiary">Текстовая</button>
+    <button class="c-btn c-btn--danger">Удалить</button>
+    <button class="c-btn c-btn--primary" disabled>Отключена</button>
+  </div>
+  <div class="c-inline">
+    <button class="c-btn c-btn--secondary c-btn--sm">Малая</button>
+    <button class="c-btn c-btn--secondary c-btn--lg">Большая</button>
+    <button class="c-btn c-btn--secondary c-btn--icon c-btn--lg" aria-label="Иконка" data-ic="flt"><i class="c-btn__dot"></i></button>
+    <button class="c-btn c-btn--primary c-btn--icon" aria-label="Отправить" data-ic="send"></button>
+  </div>
+  <div class="c-bar c-bar--grade"><button class="c-btn c-btn--lg c-btn--danger-soft">Не помню</button><button class="c-btn c-btn--lg c-btn--success-soft">Помню</button></div>
+
+  <h2 class="c-section-title">Карточка слова</h2>
+  <div class="sg-two">
+    <div class="sg-card"><div class="c-card"><div class="c-card__face c-card__face--front" style="position:absolute"><div class="c-card__top"><div class="c-card__word">kot</div></div><div class="c-card__bottom"><div class="c-card__foot"><div class="c-card__tools"><button class="c-btn c-btn--icon" data-ic="say" aria-label="Произнести"></button></div><span class="c-card__count">Осталось <b>6</b></span></div></div></div></div></div>
+    <div class="sg-card"><div class="c-card"><div class="c-card__face c-card__face--back" style="transform:none"><div class="c-card__top"><div class="c-card__context">kot</div><div class="c-card__word">кот</div><div class="c-result c-result--almost">Почти<small>Ваш ответ: kód</small></div></div><div class="c-card__bottom"><div class="c-card__note">Kot śpi na kanapie.</div></div></div></div></div>
+  </div>
+  <div class="c-inline"><div class="c-result c-result--ok">Верно</div><div class="c-result c-result--almost">Почти</div><div class="c-result c-result--bad">Неверно</div></div>
+
+  <h2 class="c-section-title">Поля</h2>
+  <div class="c-stack">
+    <div class="c-field"><label class="c-field__label" for="f1">Польский</label><div class="c-input-wrap"><input class="c-input c-input--lg" id="f1" placeholder="Слово"><button class="c-btn c-btn--icon c-input__action" data-ic="paste" aria-label="Вставить"></button></div></div>
+    <div class="c-field"><label class="c-field__label" for="f2">Описание или пример</label><textarea class="c-input" id="f2" rows="3">Kot śpi na kanapie.</textarea><p class="c-hint">Подсказка под полем.</p></div>
+    <div class="c-field"><label class="c-field__label" for="f3">Сервис</label><select class="c-input" id="f3"><option>Google Gemini</option></select></div>
+    <div class="c-search"><i data-ic="search"></i><input class="c-input" type="search" placeholder="Поиск" aria-label="Поиск"></div>
+    <label class="c-toggle-row"><span>Переводить автоматически</span><input class="c-switch" type="checkbox" role="switch" checked></label>
+    <label class="c-toggle-row"><span>Вибрация при ответе</span><input class="c-switch" type="checkbox" role="switch"></label>
+    <div class="c-field"><label class="c-field__label" for="f4"><span>Задержка</span><b>0,7 с</b></label><input class="c-range" type="range" id="f4"></div>
+  </div>
+
+  <h2 class="c-section-title">Выбор</h2>
+  <div class="c-seg" role="group"><button class="c-seg__item" aria-pressed="true">Карточки</button><button class="c-seg__item" aria-pressed="false">Ввод слова</button><button class="c-seg__item" aria-pressed="false">Пропуск</button></div>
+  <div class="c-chips"><button class="c-chip" aria-pressed="true" data-ic-before="ok">Еда</button><button class="c-chip" aria-pressed="false">Животные</button><button class="c-chip" aria-pressed="false">Путешествия</button></div>
+
+  <h2 class="c-section-title">Списки</h2>
+  <div class="c-list c-list--grouped">
+    <button class="c-row c-row--compact"><i class="c-row__tile c-row__tile--1" data-ic="stat"></i><span class="c-row__main">Статистика</span><i data-ic="chev" data-cls="c-row__chev"></i></button>
+    <button class="c-row c-row--compact"><i class="c-row__tile c-row__tile--3" data-ic="gear"></i><span class="c-row__main">Настройки<small class="c-row__sub">Минимализм · Синий</small></span><i data-ic="chev" data-cls="c-row__chev"></i></button>
+  </div>
+  <div class="c-list">
+    <button class="c-row"><span class="c-row__main">Все слова<small class="c-row__sub">Слов: 6</small></span><i class="c-check is-on" data-ic="ok"></i></button>
+    <button class="c-row"><span class="c-row__main">Еда<small class="c-row__sub">Слов: 2</small></span><i class="c-check"></i></button>
+    <div class="c-swipe is-moved"><button class="c-swipe__action" data-ic="del" aria-label="Удалить"></button><button class="c-row" style="transform:translateX(-72px)"><span class="c-row__main">pies<small class="c-row__sub">собака</small></span></button></div>
+  </div>
+
+  <h2 class="c-section-title">Статистика</h2>
+  <div class="c-stats"><div class="c-stat"><b>128</b><span>Слов</span></div><div class="c-stat"><b>92%</b><span>Точность за неделю</span></div></div>
+
+  <h2 class="c-section-title">Переписка, тост, пустое состояние</h2>
+  <div class="c-thread"><div class="c-bubble c-bubble--me">Как склоняется?</div><div class="c-bubble c-bubble--ai">kot, kota, kotu, kota, kotem, kocie</div></div>
+  <div class="c-toast sg-toast"><span>Слово удалено</span><button class="c-btn c-btn--tertiary c-btn--sm">Вернуть</button></div>
+  <div class="sg-card"><div class="c-empty"><div class="c-empty__art"></div><div><h1 class="c-empty__title">Здесь пока пусто</h1><p class="c-empty__text">Добавьте первое слово.</p></div><div class="c-empty__actions"><button class="c-btn c-btn--primary c-btn--lg">Добавить первое слово</button></div></div></div>
+</div>
+
+<script>
+'use strict';
+// иконки из app.js не тянем: только те, что нужны витрине
+const P={flt:'<path d="M4 6h16M7 12h10M10 18h4"/>',send:'<path d="M12 19V5M6 11l6-6 6 6"/>',say:'<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',paste:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',ok:'<path d="m5 12.5 5 5L19 7"/>',chev:'<path d="m9 6 6 6-6 6"/>',stat:'<path d="M5 20v-7M12 20V4M19 20v-10"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',del:'<path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7zM11 9l6 6M17 9l-6 6"/>'};
+const svg=(n,cls='')=>{const d=document.createElement('div');d.innerHTML=`<svg class="c-icon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;return d.firstChild};
+document.querySelectorAll('[data-ic]').forEach(e=>{const s=svg(e.dataset.ic,e.dataset.cls||'');if(e.tagName==='I'&&!e.className)e.replaceWith(s);else e.prepend(s)});
+document.querySelectorAll('[data-ic-before]').forEach(e=>e.prepend(svg(e.dataset.icBefore)));
+// тот же расчёт акцента, что в app.js
+const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255);
+const lum=x=>{const c=rgb(x).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const shade=(x,k)=>'#'+rgb(x).map(v=>Math.round((k>0?v+(1-v)*k:v*(1+k))*255).toString(16).padStart(2,'0')).join('');
+const reach=(x,bgs,min,dir)=>{let c=x;for(let i=1;i<=40&&bgs.some(b=>ratio(c,b)<min);i++)c=shade(x,dir*i*.025);return c};
+const st={theme:'minimal',scheme:'light',accent:''};
+const ROLES=['--color-bg','--color-surface-1','--color-surface-2','--color-text','--color-text-secondary','--color-accent','--color-accent-text','--color-success','--color-success-surface','--color-danger','--color-danger-surface','--color-warning','--color-warning-surface','--color-inverse-surface'];
+function apply(){
+  const r=document.documentElement;r.dataset.theme=st.theme;r.dataset.scheme=st.scheme;
+  for(const n of['--color-accent','--color-on-accent','--color-accent-text'])r.style.removeProperty(n);
+  const cs=getComputedStyle(r),v=n=>cs.getPropertyValue(n).trim();
+  if(st.accent){const a=st.accent,w=ratio('#ffffff',a);r.style.setProperty('--color-accent',a);r.style.setProperty('--color-on-accent',w>=4.5||w>=ratio('#000000',a)?'#ffffff':'#000000');
+    r.style.setProperty('--color-accent-text',reach(a,['--color-bg','--color-surface-1','--color-surface-2'].map(v),4.5,st.scheme==='dark'?1:-1))}
+  document.getElementById('roles').replaceChildren(...ROLES.map(n=>{const d=document.createElement('div');d.className='sg-swatch';d.style.background=`var(${n})`;
+    const val=getComputedStyle(r).getPropertyValue(n).trim(),bg=/^#[0-9a-f]{6}$/i.test(val)?val:'#888888';d.style.color=ratio('#ffffff',bg)>ratio('#000000',bg)?'#fff':'#000';d.textContent=n.replace('--color-','')+' '+val;return d}));
+  bar();
+}
+function seg(id,items,cur,pick){const el=document.getElementById(id);el.replaceChildren(...items.map(([v,l])=>{const b=document.createElement('button');b.className='c-seg__item';b.textContent=l;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>pick(v);return b}))}
+function bar(){
+  seg('vTheme',[['minimal','Минимализм'],['paper','Бумага']],st.theme,v=>{st.theme=v;apply()});
+  seg('vScheme',[['light','Светлая'],['dark','Тёмная']],st.scheme,v=>{st.scheme=v;apply()});
+  seg('vAccent',[['','Тема'],['#0070eb','Синий'],['#b55c00','Оранжевый'],['#ffcc00','Жёлтый']],st.accent,v=>{st.accent=v;apply()});
+}
+apply();
+</script>
+</body>
+</html>
