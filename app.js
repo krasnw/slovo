@@ -422,7 +422,8 @@ function wordRow(x){
   const i=row({title:x.w,sub}),d=h('button','c-swipe__action',ic('del')),r=h('div','c-swipe',d,i);
   d.type='button';d.ariaLabel=t('del');d.onclick=()=>remove(x);
   let x0=null,base=0,dx=0,mv=false;
-  const set=v=>{i.style.width=v?`calc(100% - ${-v}px)`:'';r.classList.toggle('is-moved',v<0)};   // строка укорачивается, подложка под ней
+  // строка укорачивается, подложка под ней; высоту фиксируем, чтобы текст не переносился на новую строку, а обрезался «…»
+  const set=v=>{if(v<0&&!i.style.minHeight)i.style.minHeight=i.offsetHeight+'px';if(!v)i.style.minHeight='';i.style.width=v?`calc(100% - ${-v}px)`:'';r.classList.toggle('is-moved',v<0)};
   const shut=()=>{base=0;set(0)};
   i.onpointerdown=e=>{if(e.button)return;if(openRow&&openRow!==shut)openRow();x0=e.clientX;dx=0;mv=false};
   i.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;if(!mv&&Math.abs(dx)>8){mv=true;i.style.transition='none';try{i.setPointerCapture(e.pointerId)}catch(_){}}if(mv)set(Math.max(-96,Math.min(0,base+dx)))};

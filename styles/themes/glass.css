@@ -54,6 +54,7 @@
     --border-color-card: rgba(255, 255, 255, .7);
     --border-color-control: rgba(255, 255, 255, .6);
     --glass-line: rgba(21, 21, 26, .16);     /* обводка контролов, лежащих на стекле */
+    --swipe-row-bg: #f7f7fa;                 /* строка при свайпе удаления — плотная, иначе просвечивает красная подложка */
     --shadow-card: 0 20px 50px -24px rgba(40, 40, 80, .25);
     --shadow-raised: none;
     --shadow-overlay: 0 20px 50px -20px rgba(40, 40, 80, .3);
@@ -112,6 +113,7 @@
     --border-color-card: rgba(255, 255, 255, .08);
     --border-color-control: rgba(255, 255, 255, .08);
     --glass-line: rgba(255, 255, 255, .2);
+    --swipe-row-bg: #222229;
     --shadow-card: 0 20px 60px -20px rgba(0, 0, 0, .6);
     --shadow-overlay: 0 20px 60px -20px rgba(0, 0, 0, .6);
     --color-flag-ring: rgba(255, 255, 255, .18);
