@@ -58,8 +58,8 @@
     --shadow-overlay: 0 20px 50px -20px rgba(40, 40, 80, .3);
     --color-flag-ring: rgba(255, 255, 255, .6);
 
-    --press-opacity: .7;
-    --press-scale: .98;
+    --press-opacity: 1;            /* нажатие — только масштабом: opacity < 1 выключает размытие у кнопки */
+    --press-scale: .96;
     --state-hover: color-mix(in srgb, currentColor 6%, transparent);
 
     --seg-selected-bg: rgba(255, 255, 255, .9);
@@ -139,4 +139,6 @@
   /* Пока открыта шторка, экран не делаем полупрозрачным: opacity < 1 у .app отключает размытие под карточкой,
      и Safari после закрытия шторки не всегда возвращает его. Экран и так приглушает подложка шторки. */
   [data-theme="glass"] body.sheeted .app { opacity: 1; }
+  /* неактивная стеклянная кнопка блёкнет цветом текста, а не прозрачностью — по той же причине */
+  [data-theme="glass"] .c-btn--secondary:disabled { opacity: 1; --btn-fg: color-mix(in srgb, var(--color-text) 40%, transparent); }
 }

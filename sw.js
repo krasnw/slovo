@@ -1,6 +1,6 @@
 // Офлайн: сначала сеть (чтобы обновления приходили сразу), при её отсутствии — копия.
 // При каждом обновлении меняйте VERSION и номера ?v= в index.html.
-const VERSION = 14;
+const VERSION = 15;
 const C = 'slovo-v' + VERSION;
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png',
   ...['styles/tokens.css', 'styles/base.css', 'styles/components.css', 'styles/themes/minimal.css', 'styles/themes/paper.css', 'styles/themes/glass.css', 'i18n.js', 'backdrop.js', 'app.js'].map(f => f + '?v=' + VERSION)];

@@ -243,9 +243,11 @@ function grade(ok){
   w.hard=ok?Math.max(0,w.hard-1):Math.min(8,w.hard+2);bump(day,w.lang,1,ok?1:0);
   forced=null;answer='';checked='';refocus=db.mode==='type';undoUntil=Date.now()+UNDO_MS;save();
   const m=document.querySelector('.c-card__mover'),dur=ms('--dur-base');
-  const done=()=>{busy=false;render();const n=document.querySelector('.c-card__mover');if(n&&n.animate&&!reduced())n.animate([{transform:'scale(.94)',opacity:0},{transform:'none',opacity:1}],{duration:dur,easing:'ease-out'})};
+  // прозрачность — только у содержимого сторон: opacity < 1 у стекла или его родителя выключает размытие (тема «Стекло»)
+  const fade=(n,o,ease)=>n.querySelectorAll('.c-card__face > *').forEach(f=>f.animate([{opacity:o[0]},{opacity:o[1]}],{duration:dur,easing:ease,fill:'forwards'}));
+  const done=()=>{busy=false;render();const n=document.querySelector('.c-card__mover');if(n&&n.animate&&!reduced()){n.animate([{transform:'scale(.94)'},{transform:'none'}],{duration:dur,easing:'ease-out'});fade(n,[0,1],'ease-out')}};
   if(m&&m.animate&&!reduced()){
-    m.animate([{transform:m.style.transform||'none',opacity:1},{transform:`translateX(${ok?110:-110}%) rotate(${ok?8:-8}deg)`,opacity:0}],{duration:dur,easing:'ease-in',fill:'forwards'});setTimeout(done,dur);
+    m.animate([{transform:m.style.transform||'none'},{transform:`translateX(${ok?110:-110}%) rotate(${ok?8:-8}deg)`}],{duration:dur,easing:'ease-in',fill:'forwards'});fade(m,[1,0],'ease-in');setTimeout(done,dur);
   }else done();
 }
 function undoGrade(){
